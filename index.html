@@ -117,8 +117,9 @@
       <button data-tab="live" onclick="switchTab('live')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap">
         2. Placar & Gabarito Ao Vivo
       </button>
-      <button data-tab="roulette" onclick="switchTab('roulette')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap">
-        3. Roleta de Prendas
+      <button data-tab="roulette" onclick="switchTab('roulette')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap flex items-center gap-1.5">
+        <span>3. Roleta de Prendas</span>
+        <span id="pendingSpinsTabBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">0</span>
       </button>
       <button data-tab="categories" onclick="switchTab('categories')" class="tab-btn host-only px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap">
         4. Categorias & Indicados
@@ -195,7 +196,7 @@
         <div class="lg:col-span-2 bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div>
             <h2 class="font-display font-bold text-lg text-white">Gabarito Oficial do Show</h2>
-            <p class="text-xs text-zinc-400">Clique no vencedor oficial de cada categoria para atualizar o placar na hora.</p>
+            <p class="text-xs text-zinc-400">Clique no vencedor oficial de cada categoria para atualizar o placar e contabilizar quem errou (erro = roletada).</p>
           </div>
           <div id="winnersManagerList" class="space-y-3 max-h-[70vh] overflow-y-auto scrollbar-thin pr-1"></div>
         </div>
@@ -204,17 +205,54 @@
 
     <!-- ABA 3: ROLETA DE PRENDAS -->
     <section id="tab-roulette" class="tab-panel hidden space-y-6">
+
+      <!-- PAINEL DE CONTROLE DE ROLETADAS (ERRO = ROLETA) -->
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Controle de Roletadas por Resultado</h2>
+              <span id="auditIntegrityBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Tudo conferido
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">
+              Regra: <strong class="text-zinc-200">1 erro no gabarito = 1 roletada base</strong>. Opções extras da roleta (ex: <em>roleta de novo</em>, <em>girar 2 vezes</em>) não entram na contagem base.
+            </p>
+          </div>
+
+          <div id="globalSpinsSummary" class="flex flex-wrap gap-2 text-xs font-mono"></div>
+        </div>
+
+        <div id="playerSpinsTrackerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Coluna Esquerda: Roleta + Controles -->
         <div class="lg:col-span-7 bg-zinc-900/70 border border-zinc-800 rounded-2xl p-5 flex flex-col items-center space-y-5 gold-glow">
           <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-lg text-white">Roleta de Prendas da Charneca</h2>
-              <p class="text-xs text-zinc-400">Fatias proporcionais espalhadas e embaralhadas para evitar repetições coladas.</p>
+              <p class="text-xs text-zinc-400">Selecione quem está girando e o tipo de giro antes de rodar.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs text-zinc-400">Vítima:</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs text-zinc-400">Jogador:</label>
               <select id="victimSelect" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+            </div>
+          </div>
+
+          <!-- Tipo de Giro: Normal (Abate pendência) vs Bônus/Extra -->
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-zinc-950/90 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs">
+            <span class="text-zinc-400 font-medium">Contabilização deste giro:</span>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-zinc-200">
+                <input type="radio" name="spinModeRadio" value="base" checked class="text-amber-500 bg-zinc-900 border-zinc-700" />
+                <span>Roletada de Erro (abate 1 pendente)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-purple-300">
+                <input type="radio" name="spinModeRadio" value="bonus" class="text-purple-500 bg-zinc-900 border-zinc-700" />
+                <span>Giro Extra / Bônus (não contabiliza)</span>
+              </label>
             </div>
           </div>
 
@@ -234,18 +272,31 @@
           </div>
 
           <!-- Resultado Atual -->
-          <div id="rouletteResultCard" class="w-full rounded-xl border border-zinc-800 bg-zinc-950/90 p-4 text-center space-y-1">
+          <div id="rouletteResultCard" class="w-full rounded-xl border border-zinc-800 bg-zinc-950/90 p-4 text-center space-y-2">
             <p class="text-xs uppercase tracking-wider text-zinc-500 font-semibold">Última prenda sorteada</p>
             <p id="rouletteResultTitle" class="font-display font-bold text-lg text-zinc-300">Aguardando o primeiro giro...</p>
             <p id="rouletteResultMeta" class="text-xs text-zinc-500"></p>
+            <div id="lastSpinInteractiveBox" class="pt-1"></div>
           </div>
 
           <!-- Legenda de Raridades -->
           <div id="rarityLegend" class="w-full grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
         </div>
 
-        <!-- Coluna Direita: Cronômetros Ativos + Gerenciar Prendas + Histórico -->
+        <!-- Coluna Direita: Cronômetros Ativos + Histórico com Confirmação e Duplas + Cadastro -->
         <div class="lg:col-span-5 space-y-6">
+          <!-- Histórico de Punições (Com Confirmação do Host & Escolha de Dupla/Alvo) -->
+          <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-base text-white">Histórico & Cumprimento de Prendas</h3>
+                <p class="text-[11px] text-zinc-400">Duplas/alvos e botão do host para validar o que foi pago na call.</p>
+              </div>
+              <button onclick="clearPenaltyHistory()" class="host-only text-xs text-zinc-400 hover:text-rose-400 shrink-0">Limpar</button>
+            </div>
+            <div id="penaltyHistoryList" class="max-h-[430px] overflow-y-auto scrollbar-thin space-y-2.5 text-xs"></div>
+          </div>
+
           <!-- Cronômetros Ativos -->
           <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
             <h3 class="font-display font-bold text-base text-white">Cronômetros de Prendas Ativos</h3>
@@ -276,15 +327,6 @@
               </button>
             </div>
             <div id="penaltiesManageList" class="max-h-48 overflow-y-auto scrollbar-thin space-y-1.5 pt-2 border-t border-zinc-800/80"></div>
-          </div>
-
-          <!-- Histórico de Punições -->
-          <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-display font-bold text-base text-white">Histórico de Giros</h3>
-              <button onclick="clearPenaltyHistory()" class="host-only text-xs text-zinc-400 hover:text-rose-400">Limpar</button>
-            </div>
-            <div id="penaltyHistoryList" class="max-h-60 overflow-y-auto scrollbar-thin space-y-2 text-xs"></div>
           </div>
         </div>
       </div>
@@ -445,7 +487,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tga_2026_charneca_state_v1';
+    const STORAGE_KEY = 'tga_2026_charneca_state_v2';
     const EVENT_TIMESTAMP = new Date('2026-12-10T21:30:00-03:00').getTime();
 
     const RARITY_CONFIG = {
@@ -580,6 +622,201 @@
       }
     }
 
+    // --- CLASSIFICAÇÃO DE PRENDAS (REGRAS DA ROLETA) ---
+    function classifyPenaltyBehavior(label) {
+      const lower = (label || '').toLowerCase();
+
+      // Itens simples / imediatos que não exigem confirmação manual do host na câmera
+      const isAutoDone =
+        lower.includes('passar a vez') ||
+        lower.includes('escudo anti-shot') ||
+        /^roleta de novo$/.test(lower.trim()) ||
+        /^girar 2 vezes$/.test(lower.trim());
+
+      // Itens que concedem mais roletadas (alertam para girar como bônus)
+      const grantsExtraSpin =
+        lower.includes('roleta de novo') ||
+        lower.includes('girar 2 vezes') ||
+        lower.includes('girar para alguém');
+
+      // Itens em dupla / entre 2 jogadores
+      const isDuo =
+        lower.includes('dupla') ||
+        lower.includes('ambos bebem') ||
+        lower.includes('x1');
+
+      // Itens direcionados para outra pessoa (rodar para alguém / escolher alguém)
+      const isTargeted =
+        lower.includes('para alguém') ||
+        lower.includes('escolher alguém') ||
+        lower.includes('zicar jogador');
+
+      return { isAutoDone, grantsExtraSpin, isDuo, isTargeted };
+    }
+
+    // --- CÁLCULO DE ROLETADAS (ERRO = 1 ROLETADA BASE) ---
+    function computeSpinAudit() {
+      const perPlayer = {};
+      state.players.forEach(p => {
+        perPlayer[p.id] = {
+          player: p,
+          requiredFromErrors: 0,
+          baseSpinsDone: 0,
+          bonusSpinsDone: 0,
+          pendingSpins: 0,
+          fulfilledPenalties: 0,
+          unfulfilledPenalties: 0
+        };
+      });
+
+      // 1. Contabiliza erros nas categorias já reveladas
+      state.categories.forEach(cat => {
+        const winner = state.winners[cat.id];
+        if (!winner) return;
+        state.players.forEach(p => {
+          const pick = (state.picks[p.id] || {})[cat.id];
+          if (pick && pick !== winner) {
+            perPlayer[p.id].requiredFromErrors += 1;
+          }
+        });
+      });
+
+      // 2. Contabiliza giros realizados no histórico
+      // Apenas giros com isBonusSpin !== true contam contra os erros!
+      state.history.forEach(h => {
+        const entry =
+          (h.victimId && perPlayer[h.victimId]) ||
+          Object.values(perPlayer).find(x => x.player.name.toLowerCase() === (h.victim || '').toLowerCase());
+
+        if (!entry) return;
+
+        if (h.isBonusSpin) {
+          entry.bonusSpinsDone += 1;
+        } else {
+          entry.baseSpinsDone += 1;
+        }
+
+        if (h.completed) {
+          entry.fulfilledPenalties += 1;
+        } else {
+          entry.unfulfilledPenalties += 1;
+        }
+      });
+
+      let totalRequired = 0;
+      let totalBaseDone = 0;
+      let totalPending = 0;
+      let totalBonus = 0;
+
+      const list = Object.values(perPlayer).map(item => {
+        item.pendingSpins = Math.max(0, item.requiredFromErrors - item.baseSpinsDone);
+        item.extraUnaccounted = Math.max(0, item.baseSpinsDone - item.requiredFromErrors);
+        totalRequired += item.requiredFromErrors;
+        totalBaseDone += item.baseSpinsDone;
+        totalPending += item.pendingSpins;
+        totalBonus += item.bonusSpinsDone;
+        return item;
+      });
+
+      return {
+        list,
+        totalRequired,
+        totalBaseDone,
+        totalPending,
+        totalBonus
+      };
+    }
+
+    function updatePendingSpinsBadge() {
+      const audit = computeSpinAudit();
+      const badge = document.getElementById('pendingSpinsTabBadge');
+      if (!badge) return;
+      if (audit.totalPending > 0) {
+        badge.textContent = audit.totalPending;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderSpinAuditPanel() {
+      const audit = computeSpinAudit();
+      const summaryEl = document.getElementById('globalSpinsSummary');
+      const gridEl = document.getElementById('playerSpinsTrackerGrid');
+      const integrityBadge = document.getElementById('auditIntegrityBadge');
+
+      if (!summaryEl || !gridEl) return;
+
+      summaryEl.innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300">
+          Geradas (Erros): <strong class="text-white">${audit.totalRequired}</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-emerald-300">
+          Roletadas: <strong>${audit.totalBaseDone}</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-zinc-950 border ${audit.totalPending > 0 ? 'border-rose-500/40 text-rose-300' : 'border-zinc-800 text-zinc-400'}">
+          Faltam: <strong>${audit.totalPending}</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-purple-500/30 text-purple-300">
+          Extras/Bônus: <strong>${audit.totalBonus}</strong>
+        </span>
+      `;
+
+      if (integrityBadge) {
+        if (audit.totalPending > 0) {
+          integrityBadge.textContent = `${audit.totalPending} roletada(s) pendente(s)`;
+          integrityBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/40';
+        } else {
+          integrityBadge.textContent = 'Tudo conferido (0 pendentes)';
+          integrityBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        }
+      }
+
+      gridEl.innerHTML = audit.list.map(item => {
+        const hasPending = item.pendingSpins > 0;
+        return `
+          <div class="rounded-xl border ${hasPending ? 'border-amber-500/50 bg-amber-500/10' : 'border-zinc-800 bg-zinc-950/90'} p-3 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-bold text-xs text-white truncate">${escapeHtml(item.player.name)}</p>
+              ${hasPending
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">Falta ${item.pendingSpins}</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">OK</span>`
+              }
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 text-center text-[11px] font-mono bg-zinc-900/90 rounded-lg p-1.5 border border-zinc-800/80">
+              <div>
+                <span class="block text-[9px] text-zinc-500 uppercase">Erros</span>
+                <strong class="text-zinc-200">${item.requiredFromErrors}</strong>
+              </div>
+              <div>
+                <span class="block text-[9px] text-zinc-500 uppercase">Girou</span>
+                <strong class="text-emerald-400">${item.baseSpinsDone}</strong>
+              </div>
+              <div>
+                <span class="block text-[9px] text-zinc-500 uppercase">Falta</span>
+                <strong class="${hasPending ? 'text-amber-300' : 'text-zinc-400'}">${item.pendingSpins}</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] text-zinc-400">
+              <span>Pagas: <strong class="text-zinc-200">${item.fulfilledPenalties}</strong> · Pendentes: <strong class="${item.unfulfilledPenalties > 0 ? 'text-amber-300' : 'text-zinc-400'}">${item.unfulfilledPenalties}</strong></span>
+              ${hasPending ? `<button onclick="selectVictimForSpin('${item.player.id}')" class="text-amber-400 hover:underline font-semibold">Selecionar</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectVictimForSpin(playerId) {
+      const victimSelect = document.getElementById('victimSelect');
+      if (victimSelect) {
+        victimSelect.value = playerId;
+      }
+      const baseRadio = document.querySelector('input[name="spinModeRadio"][value="base"]');
+      if (baseRadio) baseRadio.checked = true;
+    }
+
     // --- ROLE & URL PARAMS ---
     function initRoleFromUrl() {
       const params = new URLSearchParams(window.location.search);
@@ -690,6 +927,7 @@
       renderPlayersList();
       renderPicksTab();
       renderComparisonMatrix();
+      updatePendingSpinsBadge();
       saveState(true);
     }
 
@@ -704,6 +942,7 @@
       renderPlayersList();
       renderPicksTab();
       renderComparisonMatrix();
+      updatePendingSpinsBadge();
       saveState(true);
     }
 
@@ -755,6 +994,7 @@
       renderPlayersList();
       renderPicksTab();
       renderComparisonMatrix();
+      updatePendingSpinsBadge();
       saveState(true);
     }
 
@@ -889,7 +1129,7 @@
             <span class="font-mono font-bold text-sm ${index === 0 ? 'text-amber-400' : 'text-zinc-500'}">#${index + 1}</span>
             <div class="truncate">
               <p class="text-sm font-bold text-white truncate">${escapeHtml(item.player.name)}</p>
-              <p class="text-[11px] text-zinc-400">${item.hits} acertos · ${item.misses} erros</p>
+              <p class="text-[11px] text-zinc-400">${item.hits} acertos · ${item.misses} erros (= ${item.misses} roletada${item.misses === 1 ? '' : 's'})</p>
             </div>
           </div>
           <div class="text-right shrink-0">
@@ -911,6 +1151,10 @@
       renderWinnersManager();
       renderPicksTab();
       renderComparisonMatrix();
+      updatePendingSpinsBadge();
+      if (state.activeTab === 'roulette') {
+        renderSpinAuditPanel();
+      }
       saveState(true);
     }
 
@@ -918,9 +1162,16 @@
       const container = document.getElementById('winnersManagerList');
       container.innerHTML = state.categories.map(cat => {
         const winner = state.winners[cat.id];
+        const losers = winner
+          ? state.players.filter(p => {
+              const pick = (state.picks[p.id] || {})[cat.id];
+              return pick && pick !== winner;
+            }).map(p => p.name)
+          : [];
+
         return `
           <div class="rounded-xl border border-zinc-800 bg-zinc-950/90 p-3.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="text-xs font-bold text-white">${escapeHtml(cat.title)} <span class="text-amber-400">(${cat.points} pt${cat.points > 1 ? 's' : ''})</span></p>
               <span class="text-[11px] ${winner ? 'text-emerald-400 font-semibold' : 'text-zinc-500'}">${winner ? 'Vencedor: ' + escapeHtml(winner) : 'Pendente'}</span>
             </div>
@@ -936,12 +1187,22 @@
                 `;
               }).join('')}
             </div>
+            ${winner ? `
+              <div class="pt-1 border-t border-zinc-900 text-[11px] flex flex-wrap items-center justify-between gap-2">
+                <span class="text-zinc-400">
+                  ${losers.length
+                    ? `Errou (+1 roletada cada): <strong class="text-rose-300">${losers.map(escapeHtml).join(', ')}</strong>`
+                    : '<span class="text-emerald-400">Ninguém errou esta categoria!</span>'}
+                </span>
+                ${losers.length ? `<button onclick="switchTab('roulette')" class="text-amber-400 hover:underline font-semibold">Ir para Roleta →</button>` : ''}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
     }
 
-    // --- ROULETTE (SCATTERED SLICES + TIMERS + HOST BANNER) ---
+    // --- ROULETTE (SCATTERED SLICES + TIMERS + DUOS + HOST CONFIRMATION) ---
     function buildScatteredSlices(penalties) {
       const pool = [];
       penalties.forEach(item => {
@@ -1029,7 +1290,7 @@
     function parseDurationSeconds(label) {
       const minMatch = label.match(/(\d+)\s*min/i);
       if (minMatch) return parseInt(minMatch[1], 10) * 60;
-      const secMatch = label.match(/(\d+)\s*(seg|s)\b/i);
+      const secMatch = label.match(/(\d+)\s*(seg|s)/i);
       if (secMatch) return parseInt(secMatch[1], 10);
       return 0;
     }
@@ -1060,7 +1321,12 @@
       if (!slices.length) return;
 
       const victimSelect = document.getElementById('victimSelect');
-      const victimName = victimSelect?.value || (state.players[0]?.name || 'Jogador');
+      const victimId = victimSelect?.value || state.players[0]?.id;
+      const victimPlayer = state.players.find(p => p.id === victimId) || state.players[0];
+      const victimName = victimPlayer ? victimPlayer.name : 'Jogador';
+
+      const spinMode = document.querySelector('input[name="spinModeRadio"]:checked')?.value || 'base';
+      const isBonusSpin = spinMode === 'bonus';
 
       isSpinning = true;
       const spinBtn = document.getElementById('spinBtn');
@@ -1091,27 +1357,37 @@
           const arc = (Math.PI * 2) / slices.length;
           const winningIndex = Math.floor(pointerAngle / arc) % slices.length;
           const wonSlice = slices[winningIndex];
-          finalizeSpinResult(victimName, wonSlice);
+          finalizeSpinResult(victimPlayer, victimName, wonSlice, isBonusSpin);
         }
       }
 
       requestAnimationFrame(animate);
     }
 
-    function finalizeSpinResult(victimName, wonSlice) {
+    function finalizeSpinResult(victimPlayer, victimName, wonSlice, isBonusSpin) {
       const durationSec = parseDurationSeconds(wonSlice.label);
       const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const behavior = classifyPenaltyBehavior(wonSlice.label);
 
       const event = {
         id: 'spin_' + Date.now(),
+        victimId: victimPlayer ? victimPlayer.id : null,
         victim: victimName,
+        partnerId: null,
+        partnerName: null,
         label: wonSlice.label,
         rarity: wonSlice.rarity,
-        time: nowStr
+        time: nowStr,
+        isBonusSpin: Boolean(isBonusSpin),
+        isDuo: behavior.isDuo,
+        isTargeted: behavior.isTargeted,
+        grantsExtraSpin: behavior.grantsExtraSpin,
+        completed: behavior.isAutoDone,
+        autoCompleted: behavior.isAutoDone
       };
 
       state.history.unshift(event);
-      state.history = state.history.slice(0, 60);
+      state.history = state.history.slice(0, 120);
       state.lastSpinEvent = event;
 
       if (durationSec > 0) {
@@ -1124,7 +1400,18 @@
         });
       }
 
+      // Se a prenda deu giro extra, já deixa o rádio posicionado em "Giro Extra / Bônus" para o próximo giro não descontar erro
+      if (behavior.grantsExtraSpin) {
+        const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
+        if (bonusRadio) bonusRadio.checked = true;
+      } else {
+        const baseRadio = document.querySelector('input[name="spinModeRadio"][value="base"]');
+        if (baseRadio) baseRadio.checked = true;
+      }
+
       updateSpinResultUI(event);
+      renderSpinAuditPanel();
+      updatePendingSpinsBadge();
       renderPenaltyHistory();
       renderActiveTimers();
       playSpinSound(wonSlice.rarity === 'especial_boa' || wonSlice.rarity === 'especial_ruim');
@@ -1139,8 +1426,93 @@
     function updateSpinResultUI(event) {
       if (!event) return;
       const cfg = RARITY_CONFIG[event.rarity] || RARITY_CONFIG.comum;
-      document.getElementById('rouletteResultTitle').textContent = `${event.victim} → ${event.label}`;
-      document.getElementById('rouletteResultMeta').textContent = `Raridade: ${cfg.label} · às ${event.time}`;
+      const duoSuffix = event.partnerName
+        ? (event.isDuo ? ` + ${event.partnerName} (Dupla)` : ` → Alvo: ${event.partnerName}`)
+        : '';
+
+      document.getElementById('rouletteResultTitle').textContent = `${event.victim}${duoSuffix} · ${event.label}`;
+      document.getElementById('rouletteResultMeta').textContent =
+        `Raridade: ${cfg.label} · ${event.isBonusSpin ? 'Giro Extra (não abate erro)' : 'Roletada de Erro'} · às ${event.time}`;
+
+      const box = document.getElementById('lastSpinInteractiveBox');
+      if (!box) return;
+
+      const needsPartner = event.isDuo || event.isTargeted;
+      const otherPlayers = state.players.filter(p => p.name.toLowerCase() !== (event.victim || '').toLowerCase());
+
+      let html = '';
+      if (needsPartner && otherPlayers.length) {
+        const promptLabel = event.isDuo ? 'Escolher 2º jogador da dupla:' : 'Escolher jogador alvo:';
+        html += `
+          <div class="inline-flex flex-wrap items-center justify-center gap-2 mt-1 bg-zinc-900 border border-purple-500/40 rounded-xl px-3 py-2 text-xs">
+            <span class="text-purple-300 font-semibold">${promptLabel}</span>
+            <select onchange="setSpinPartner('${event.id}', this.value)" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-white">
+              <option value="">-- Selecione --</option>
+              ${otherPlayers.map(p => `<option value="${p.id}" ${event.partnerId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+            </select>
+            ${event.isTargeted && event.partnerId ? `
+              <button onclick="prepareTargetedSpin('${event.partnerId}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold">
+                Preparar giro para ${escapeHtml(event.partnerName)}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (event.grantsExtraSpin) {
+        html += `<p class="text-[11px] text-purple-300 mt-1">Giro extra ativado: o próximo giro está marcado como <strong>Bônus</strong> para não descontar dos erros.</p>`;
+      }
+
+      box.innerHTML = html;
+    }
+
+    function setSpinPartner(eventId, partnerId) {
+      const ev = state.history.find(h => h.id === eventId);
+      if (!ev) return;
+      const partner = state.players.find(p => p.id === partnerId);
+      ev.partnerId = partner ? partner.id : null;
+      ev.partnerName = partner ? partner.name : null;
+
+      if (state.lastSpinEvent && state.lastSpinEvent.id === eventId) {
+        state.lastSpinEvent = { ...ev };
+        updateSpinResultUI(state.lastSpinEvent);
+      }
+      renderPenaltyHistory();
+      saveState(true);
+    }
+
+    function prepareTargetedSpin(partnerId) {
+      const victimSelect = document.getElementById('victimSelect');
+      if (victimSelect) victimSelect.value = partnerId;
+      const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
+      if (bonusRadio) bonusRadio.checked = true;
+    }
+
+    function toggleHistoryCompleted(eventId) {
+      if (isGuestMode) return;
+      const ev = state.history.find(h => h.id === eventId);
+      if (!ev) return;
+      ev.completed = !ev.completed;
+      if (state.lastSpinEvent && state.lastSpinEvent.id === eventId) {
+        state.lastSpinEvent.completed = ev.completed;
+      }
+      renderPenaltyHistory();
+      renderSpinAuditPanel();
+      saveState(true);
+    }
+
+    function toggleHistoryBonusMode(eventId) {
+      if (isGuestMode) return;
+      const ev = state.history.find(h => h.id === eventId);
+      if (!ev) return;
+      ev.isBonusSpin = !ev.isBonusSpin;
+      if (state.lastSpinEvent && state.lastSpinEvent.id === eventId) {
+        state.lastSpinEvent.isBonusSpin = ev.isBonusSpin;
+      }
+      renderPenaltyHistory();
+      renderSpinAuditPanel();
+      updatePendingSpinsBadge();
+      saveState(true);
     }
 
     function showLiveBanner(event) {
@@ -1182,15 +1554,18 @@
     function clearPenaltyHistory() {
       if (isGuestMode) return;
       state.history = [];
+      state.lastSpinEvent = null;
       renderPenaltyHistory();
+      renderSpinAuditPanel();
+      updatePendingSpinsBadge();
       saveState(true);
     }
 
     function renderRouletteTab() {
       const victimSelect = document.getElementById('victimSelect');
       const prevVictim = victimSelect.value;
-      victimSelect.innerHTML = state.players.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
-      if (prevVictim && state.players.some(p => p.name === prevVictim)) {
+      victimSelect.innerHTML = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      if (prevVictim && state.players.some(p => p.id === prevVictim)) {
         victimSelect.value = prevVictim;
       }
 
@@ -1230,6 +1605,8 @@
         updateSpinResultUI(state.lastSpinEvent);
       }
 
+      renderSpinAuditPanel();
+      updatePendingSpinsBadge();
       drawRoulette();
       renderPenaltyHistory();
       renderActiveTimers();
@@ -1241,14 +1618,73 @@
         container.innerHTML = '<p class="text-zinc-500">Nenhum giro registrado ainda.</p>';
         return;
       }
+
       container.innerHTML = state.history.map(h => {
         const cfg = RARITY_CONFIG[h.rarity] || RARITY_CONFIG.comum;
+        const behavior = classifyPenaltyBehavior(h.label);
+        const isDuo = h.isDuo ?? behavior.isDuo;
+        const isTargeted = h.isTargeted ?? behavior.isTargeted;
+        const needsPartner = isDuo || isTargeted;
+
+        const otherPlayers = state.players.filter(p => p.name.toLowerCase() !== (h.victim || '').toLowerCase());
+
+        let playersHeader = `<span class="text-amber-400">${escapeHtml(h.victim)}</span>`;
+        if (h.partnerName) {
+          if (isDuo) {
+            playersHeader = `<span class="text-amber-400">${escapeHtml(h.victim)}</span> <span class="text-purple-300 font-bold">&amp; ${escapeHtml(h.partnerName)}</span>`;
+          } else {
+            playersHeader = `<span class="text-amber-400">${escapeHtml(h.victim)}</span> <span class="text-zinc-400">→</span> <span class="text-sky-300 font-bold">${escapeHtml(h.partnerName)}</span>`;
+          }
+        }
+
         return `
-          <div class="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="font-semibold text-zinc-200 truncate"><span class="text-amber-400">${escapeHtml(h.victim)}</span> · ${escapeHtml(h.label)}</p>
-              <p class="text-[10px] text-zinc-500">${cfg.label} · ${h.time}</p>
+          <div class="rounded-xl border ${h.completed ? 'border-zinc-800 bg-zinc-950/80' : 'border-amber-500/40 bg-zinc-950'} p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold text-zinc-200 leading-snug">
+                  ${playersHeader} · ${escapeHtml(h.label)}
+                </p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px]">
+                  <span class="px-1.5 py-0.5 rounded border ${cfg.badge}">${cfg.label}</span>
+                  <span class="px-1.5 py-0.5 rounded ${h.isBonusSpin ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30' : 'bg-zinc-900 text-zinc-400 border border-zinc-800'}">
+                    ${h.isBonusSpin ? 'Giro Extra (não conta)' : 'Roletada de Erro'}
+                  </span>
+                  <span class="text-zinc-500">${h.time}</span>
+                </div>
+              </div>
+
+              <!-- Status / Botão de Confirmação do Host -->
+              <div class="shrink-0 flex flex-col items-end gap-1">
+                ${!isGuestMode ? `
+                  <button onclick="toggleHistoryCompleted('${h.id}')"
+                          class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${h.completed
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+                            : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'}">
+                    ${h.completed ? (h.autoCompleted ? '✓ Auto-feito' : '✓ Feito (Confirmado)') : 'Confirmar Feito'}
+                  </button>
+                  <button onclick="toggleHistoryBonusMode('${h.id}')"
+                          title="Alternar entre Roletada de Erro e Giro Extra/Bônus"
+                          class="text-[10px] text-zinc-500 hover:text-zinc-300 underline">
+                    ${h.isBonusSpin ? 'Contar como erro' : 'Marcar como bônus'}
+                  </button>
+                ` : `
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${h.completed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                    ${h.completed ? '✓ Feito' : 'Aguardando na call'}
+                  </span>
+                `}
+              </div>
             </div>
+
+            ${needsPartner && otherPlayers.length ? `
+              <div class="pt-1.5 border-t border-zinc-900 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="text-zinc-400">${isDuo ? 'Dupla com:' : 'Jogador escolhido:'}</span>
+                <select onchange="setSpinPartner('${h.id}', this.value)"
+                        class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-zinc-200 focus:outline-none focus:border-purple-400">
+                  <option value="">${h.partnerName ? escapeHtml(h.partnerName) : 'Escolher jogador...'}</option>
+                  ${otherPlayers.map(p => `<option value="${p.id}" ${h.partnerId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -1352,7 +1788,9 @@
         return;
       }
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split(/
+?
+/).map(l => l.trim()).filter(Boolean);
       let importedPlayers = 0;
       let addedOptionsCount = 0;
 
@@ -1399,6 +1837,7 @@
       renderPlayersList();
       renderPicksTab();
       renderComparisonMatrix();
+      updatePendingSpinsBadge();
       saveState(true);
 
       feedback.textContent = `${importedPlayers} jogador(es) processado(s)${addedOptionsCount ? ` (${addedOptionsCount} opção(ões) nova(s) incluída(s))` : ''}. Categorias preservadas!`;
@@ -1409,7 +1848,9 @@
       const raw = document.getElementById('categoriesImportTextarea').value.trim();
       if (!raw) return;
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split(/
+?
+/).map(l => l.trim()).filter(Boolean);
       const parsedCats = [];
 
       lines.forEach((line, idx) => {
@@ -1436,6 +1877,7 @@
         renderPicksTab();
         renderComparisonMatrix();
         renderCategoriesEditor();
+        updatePendingSpinsBadge();
         saveState(true);
         closeModal('importCategoriesModal');
       }
@@ -1452,6 +1894,7 @@
       renderPicksTab();
       renderComparisonMatrix();
       renderCategoriesEditor();
+      updatePendingSpinsBadge();
       saveState(true);
     }
 
@@ -1515,6 +1958,7 @@
       renderPicksTab();
       renderComparisonMatrix();
       renderCategoriesEditor();
+      updatePendingSpinsBadge();
       saveState(true);
     }
 
@@ -1615,6 +2059,7 @@
         renderComparisonMatrix();
         renderLeaderboard();
         renderWinnersManager();
+        updatePendingSpinsBadge();
         if (state.activeTab === 'roulette') renderRouletteTab();
 
         if (!isGuestMode && state.lastSpinEvent && state.lastSpinEvent.id !== prevEventId) {
@@ -1674,6 +2119,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         state = loadState();
         updateLockUI();
+        updatePendingSpinsBadge();
         switchTab(state.activeTab || 'picks');
         closeModal('jsonModal');
       } catch {
@@ -1704,6 +2150,7 @@
     renderComparisonMatrix();
     renderLeaderboard();
     renderWinnersManager();
+    updatePendingSpinsBadge();
     drawRoulette();
     switchTab(isGuestMode ? 'roulette' : state.activeTab);
   </script>
