@@ -523,6 +523,7 @@
         locked: false,
         activeTab: 'picks',
         selectedPlayerId: players[0].id,
+        players,
         categories: structuredClone(DEFAULT_CATEGORIES),
         picks,
         winners: {},
@@ -954,7 +955,6 @@
         }
       });
 
-      // Embaralhamento tentando separar itens iguais adjacentes
       const result = [];
       const remaining = [...pool];
       while (remaining.length > 0) {
@@ -1087,7 +1087,6 @@
           isSpinning = false;
           if (spinBtn) spinBtn.disabled = false;
 
-          // Ponteiro está no topo (270° = 3*PI/2)
           const pointerAngle = (Math.PI * 1.5 - currentAngle + Math.PI * 4) % (Math.PI * 2);
           const arc = (Math.PI * 2) / slices.length;
           const winningIndex = Math.floor(pointerAngle / arc) % slices.length;
@@ -1100,7 +1099,6 @@
     }
 
     function finalizeSpinResult(victimName, wonSlice) {
-      const cfg = RARITY_CONFIG[wonSlice.rarity] || RARITY_CONFIG.comum;
       const durationSec = parseDurationSeconds(wonSlice.label);
       const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -1346,8 +1344,6 @@
       return result;
     }
 
-    // Importa APENAS palpites dos jogadores, fazendo vínculo pelo nome do indicado.
-    // Não apaga categorias nem indicados não votados.
     function applyPicksCsvImport() {
       const raw = document.getElementById('picksCsvTextarea').value.trim();
       const feedback = document.getElementById('picksImportFeedback');
@@ -1363,8 +1359,6 @@
       lines.forEach(line => {
         const cols = parseCsvLine(line);
         if (cols.length < 3) return;
-
-        // Ignora linha de cabeçalho se começar com carimbo/timestamp
         if (/carimbo|timestamp/i.test(cols[0])) return;
 
         const hasTimestamp = /\d{1,2}\/\d{1,2}\/\d{2,4}/.test(cols[0]);
@@ -1385,12 +1379,10 @@
           if (!answer || idx >= state.categories.length) return;
           const cat = state.categories[idx];
 
-          // Match pelo nome do indicado (exato ou case-insensitive)
           const matchedOption = cat.options.find(opt => opt.toLowerCase() === answer.toLowerCase());
           if (matchedOption) {
             state.picks[player.id][cat.id] = matchedOption;
           } else {
-            // Se o nome não constava na lista da categoria, adiciona sem apagar as demais opções
             cat.options.push(answer);
             addedOptionsCount += 1;
             state.picks[player.id][cat.id] = answer;
@@ -1412,7 +1404,6 @@
       feedback.textContent = `${importedPlayers} jogador(es) processado(s)${addedOptionsCount ? ` (${addedOptionsCount} opção(ões) nova(s) incluída(s))` : ''}. Categorias preservadas!`;
     }
 
-    // Importa/atualiza categorias e indicados preservando palpites existentes
     function applyCategoriesImport() {
       if (isGuestMode) return;
       const raw = document.getElementById('categoriesImportTextarea').value.trim();
@@ -1511,7 +1502,6 @@
       if (!cat || cat.options.length <= 1) return;
       cat.options = cat.options.filter(o => o !== optionName);
 
-      // Remove apenas os palpites que apontavam para essa opção removida
       Object.keys(state.picks).forEach(pid => {
         if (state.picks[pid] && state.picks[pid][catId] === optionName) {
           delete state.picks[pid][catId];
