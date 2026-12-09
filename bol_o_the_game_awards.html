@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Game Awards 2026: Charneca Edition — Bolão & Roleta</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Ícones Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(168, 85, 247, 0.14), transparent 38%),
+                radial-gradient(circle at 85% 5%, rgba(245, 158, 11, 0.14), transparent 40%);
+            color: #f4f4f5;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(63, 63, 70, 0.55);
+        }
+        .shadow-gold {
+            box-shadow: 0 8px 25px -6px rgba(245, 158, 11, 0.35);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- ==========================================
+         CABEÇALHO PRINCIPAL + TIMER DO EVENTO
+    ========================================== -->
+    <header class="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Logo Oficial Estilizada TGA + Título -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/20 via-purple-600/20 to-zinc-900 border border-amber-500/40 flex items-center justify-center shadow-gold flex-shrink-0">
+                    <!-- Estatueta Alada Oficial TGA em SVG -->
+                    <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="tgaGold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FDE68A"/>
+                                <stop offset="50%" stop-color="#F59E0B"/>
+                                <stop offset="100%" stop-color="#B45309"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Asas estilizadas -->
+                        <path d="M30 22L10 10L16 24L8 22L22 33L30 30V22Z" fill="url(#tgaGold)"/>
+                        <path d="M34 22L54 10L48 24L56 22L42 33L34 30V22Z" fill="url(#tgaGold)"/>
+                        <!-- Cabeça e Torso -->
+                        <circle cx="32" cy="14" r="4" fill="url(#tgaGold)"/>
+                        <path d="M27 21H37L35 45H29L27 21Z" fill="url(#tgaGold)"/>
+                        <!-- Pedestal -->
+                        <path d="M24 47H40L43 55H21L24 47Z" fill="url(#tgaGold)"/>
+                        <rect x="19" y="55" width="26" height="3" rx="1.5" fill="#FDE68A"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-black tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-purple-300 bg-clip-text text-transparent uppercase">
+                            The Game Awards 2026: Charneca Edition
+                        </h1>
+                        <span id="header-role-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                            <i data-lucide="smartphone" class="w-3 h-3"></i> Modo Jogador (Roleta)
+                        </span>
+                        <span id="header-lock-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <i data-lucide="unlock" class="w-3 h-3"></i> Palpites Abertos
+                        </span>
+                    </div>
+                    <p class="text-xs text-zinc-400 mt-0.5">Bolão Oficial da Galera · Trava Anti-Trapaça · Roleta de Prendas</p>
+                </div>
+            </div>
+
+            <!-- Timer Regressivo + Botões Rápidos -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Contador Regressivo para 10/12/2026 às 21h30 (BRT) -->
+                <div id="event-countdown-box" class="px-3.5 py-1.5 rounded-xl bg-zinc-900/95 border border-amber-500/30 flex items-center gap-3">
+                    <div class="flex items-center gap-1.5 text-amber-400">
+                        <i data-lucide="clock" class="w-4 h-4 animate-pulse"></i>
+                        <div class="leading-tight">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Início do Show</div>
+                            <div class="text-[10px] text-amber-300/90 font-medium">10 Dez · 21h30 BRT</div>
+                        </div>
+                    </div>
+                    <div id="countdown-digits" class="flex items-center gap-1.5 font-mono text-xs font-extrabold text-white">
+                        <span class="px-1.5 py-1 rounded bg-zinc-950 border border-zinc-800"><span id="cd-days">--</span>d</span>
+                        <span class="px-1.5 py-1 rounded bg-zinc-950 border border-zinc-800"><span id="cd-hours">--</span>h</span>
+                        <span class="px-1.5 py-1 rounded bg-zinc-950 border border-zinc-800"><span id="cd-mins">--</span>m</span>
+                        <span class="px-1.5 py-1 rounded bg-zinc-950 border border-zinc-800 text-amber-400"><span id="cd-secs">--</span>s</span>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-live-room" onclick="openLiveSyncModal()" class="px-3 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 font-semibold text-xs flex items-center gap-1.5 transition" title="Conectar sala online para amigos girarem do próprio celular">
+                    <span id="live-room-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                    <span id="live-room-label">Sala Online</span>
+                </button>
+
+                <a href="https://www.youtube.com/@thegameawards/streams" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-semibold text-xs flex items-center gap-1.5 transition" title="Abrir transmissão oficial do The Game Awards">
+                    <i data-lucide="tv" class="w-4 h-4 text-rose-400"></i>
+                    <span>Live Oficial</span>
+                </a>
+
+                <button type="button" onclick="openGoogleFormsModal()" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-semibold text-xs flex items-center gap-1.5 transition">
+                    <i data-lucide="sheet" class="w-4 h-4"></i>
+                    <span>Puxar do Google Forms</span>
+                </button>
+
+                <button type="button" onclick="openJsonModal()" class="px-3 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-semibold text-xs flex items-center gap-1.5 transition">
+                    <i data-lucide="file-json" class="w-4 h-4 text-purple-400"></i>
+                    <span>Backup / JSON</span>
+                </button>
+
+                <button type="button" id="btn-toggle-lock" onclick="promptToggleLock()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-gold transition">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Travar Todos os Palpites</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra de Status da Trava (Aparece quando travado) -->
+        <div id="lock-status-bar" class="hidden bg-amber-500/10 border-t border-amber-500/25 px-4 py-2">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 text-amber-300 font-medium">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                    <span>Palpites bloqueados em <strong id="lock-timestamp" class="text-white"></strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-zinc-400">Hash de Integridade:</span>
+                    <code id="lock-hash" class="px-2 py-0.5 rounded bg-zinc-950 border border-amber-500/30 text-amber-400 font-mono font-bold">--------</code>
+                    <button type="button" onclick="copyHash()" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold transition flex items-center gap-1">
+                        <i data-lucide="copy" class="w-3 h-3"></i> Copiar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         NAVEGAÇÃO POR ABAS
+    ========================================== -->
+    <nav class="max-w-7xl mx-auto px-4 pt-5">
+        <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-zinc-950/90 border border-zinc-800/80 w-fit">
+            <button type="button" id="tab-palpites" onclick="switchTab('palpites')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-zinc-800 text-amber-400 border border-amber-500/30">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>1. Jogadores & Palpites</span>
+            </button>
+            <button type="button" id="tab-aovivo" onclick="switchTab('aovivo')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition text-zinc-400 hover:text-white hover:bg-zinc-900">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+                <span>2. Placar & Gabarito Ao Vivo</span>
+            </button>
+            <button type="button" id="tab-roleta" onclick="switchTab('roleta')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition text-zinc-400 hover:text-white hover:bg-zinc-900 relative">
+                <i data-lucide="disc" class="w-4 h-4 text-purple-400"></i>
+                <span>3. Roleta de Prendas</span>
+                <span id="roulette-badge" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            </button>
+            <button type="button" id="tab-categorias" onclick="switchTab('categorias')" class="px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition text-zinc-400 hover:text-white hover:bg-zinc-900">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                <span>4. Editar Categorias</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         CONTEÚDO PRINCIPAL
+    ========================================== -->
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-8">
+
+        <!-- ==========================================
+             ABA 1: JOGADORES & PALPITES
+        ========================================== -->
+        <div id="view-palpites" class="space-y-6 animate-fade-in">
+            <!-- Cadastro e Lista de Jogadores -->
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-5 h-5 text-amber-400"></i>
+                            Participantes do Bolão
+                        </h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Adicione os amigos ou importe as respostas direto do Google Forms.</p>
+                    </div>
+                    <form onsubmit="handleAddPlayer(event)" class="flex gap-2 w-full sm:w-auto">
+                        <input type="text" id="new-player-name" placeholder="Nome do amigo..." required
+                            class="flex-1 sm:w-56 px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500">
+                        <button type="submit" id="btn-add-player" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition whitespace-nowrap">
+                            + Adicionar
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pílulas dos Jogadores -->
+                <div id="players-list-pills" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+
+            <!-- Filtros de Busca dos Palpites -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-picks-input" oninput="filterPicksCategories()" placeholder="Buscar categoria ou jogo..."
+                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500">
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-only-unfilled" onchange="filterPicksCategories()" class="accent-amber-500 rounded">
+                    <span>Mostrar só categorias pendentes</span>
+                </label>
+            </div>
+
+            <!-- Grid de Palpites do Jogador Ativo -->
+            <div id="player-picks-container" class="space-y-4"></div>
+
+            <!-- Quadro Geral Comparativo -->
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="table" class="w-5 h-5 text-purple-400"></i>
+                            Quadro Geral Comparativo (Todos os Palpites)
+                        </h3>
+                        <p class="text-xs text-zinc-400">Visão pública e transparente dos palpites de todos os participantes.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-overview-input" oninput="renderOverviewTable()" placeholder="Filtrar quadro geral..."
+                            class="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500">
+                    </div>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-zinc-800 max-h-[520px]">
+                    <table id="overview-table" class="w-full text-xs border-collapse"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             ABA 2: PLACAR & GABARITO AO VIVO
+        ========================================== -->
+        <div id="view-aovivo" class="hidden space-y-6 animate-fade-in">
+            <!-- Ranking Ao Vivo -->
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
+                        Ranking Ao Vivo
+                    </h2>
+                    <span id="categories-progress" class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold text-amber-400">
+                        0 / 29 Categorias Reveladas
+                    </span>
+                </div>
+                <div id="leaderboard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Alerta de Quem Errou a Última Categoria -->
+            <div id="losers-callout" class="hidden rounded-2xl p-4 bg-rose-950/40 border border-rose-500/40 space-y-3">
+                <div class="flex items-center gap-2 text-rose-300 font-bold text-sm">
+                    <i data-lucide="flame" class="w-5 h-5 text-rose-400"></i>
+                    <span id="losers-callout-title">Hora da Roleta!</span>
+                </div>
+                <div id="losers-buttons-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Filtros do Gabarito Ao Vivo -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-live-input" oninput="renderLiveTab()" placeholder="Buscar categoria anunciada no evento..."
+                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500">
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-live-pending" onchange="renderLiveTab()" class="accent-emerald-500 rounded">
+                    <span>Mostrar só categorias ainda não reveladas</span>
+                </label>
+            </div>
+
+            <!-- Lista de Categorias para Marcar Vencedores -->
+            <div id="live-categories-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- ==========================================
+             ABA 3: ROLETA DE PRENDAS
+        ========================================== -->
+        <div id="view-roleta" class="hidden space-y-6 animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Coluna da Roleta -->
+                <div class="lg:col-span-7 glass-panel rounded-2xl p-6 flex flex-col items-center space-y-5">
+                    <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="disc" class="w-5 h-5 text-purple-400"></i>
+                            Roleta da Punição
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <label for="roulette-player-select" class="text-xs text-zinc-400">Vítima:</label>
+                            <select id="roulette-player-select" class="px-3 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold text-amber-400 focus:outline-none focus:border-purple-500"></select>
+                        </div>
+                    </div>
+
+                    <!-- Canvas da Roleta com Ponteiro -->
+                    <div class="relative flex items-center justify-center my-2">
+                        <!-- Ponteiro Superior -->
+                        <div class="absolute -top-3 z-10 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-amber-400 drop-shadow-lg"></div>
+                        <canvas id="roulette-canvas" class="w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] rounded-full shadow-2xl border-4 border-zinc-800"></canvas>
+                    </div>
+
+                    <!-- Legenda de Raridades -->
+                    <div id="roulette-rarity-legend" class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+
+                    <!-- Cronômetros Ativos de Prendas com Tempo -->
+                    <div id="active-timers-panel" class="hidden w-full space-y-2"></div>
+
+                    <!-- Resultado Sorteado -->
+                    <div id="roulette-result-box" class="w-full p-4 rounded-2xl bg-zinc-950/90 border border-zinc-800 text-center min-h-[76px] flex flex-col items-center justify-center transition-all">
+                        <span class="text-xs text-zinc-500">Clique em GIRAR ROLETA para sortear uma prenda!</span>
+                    </div>
+
+                    <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
+                                <input type="checkbox" id="chk-remove-after-spin" class="accent-purple-500 rounded">
+                                <span>Remover prenda após sortear</span>
+                            </label>
+                            <button type="button" onclick="reshuffleWheelSlices()" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Embaralhar ordem das fatias">
+                                <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-400"></i>
+                                <span>Embaralhar Fatias</span>
+                            </button>
+                        </div>
+                        <button type="button" id="btn-spin-roulette" onclick="spinRoulette()" class="w-full sm:w-auto px-8 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white font-black text-sm tracking-wide shadow-lg transition transform active:scale-95">
+                            GIRAR ROLETA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Coluna de Gerenciamento de Prendas & Histórico -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="glass-panel rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="list-plus" class="w-4 h-4 text-amber-400"></i>
+                                Prendas Cadastradas
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <span id="penalties-count" class="text-[11px] text-zinc-400">0 itens</span>
+                                <button type="button" data-host-only onclick="resetDefaultPenalties()" class="text-[11px] text-amber-400 hover:underline font-semibold">Restaurar Padrão Charneca</button>
+                            </div>
+                        </div>
+
+                        <form data-host-only onsubmit="handleAddPenalty(event)" class="space-y-2">
+                            <div class="flex gap-2">
+                                <input type="text" id="new-penalty-input" placeholder="Nova prenda (ex: 1 shot)..." required
+                                    class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500">
+                                <select id="new-penalty-rarity" class="px-2.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-purple-500">
+                                    <option value="comum">Comum</option>
+                                    <option value="incomum">Incomum</option>
+                                    <option value="rara">Rara</option>
+                                    <option value="especial_boa">Especial Boa</option>
+                                    <option value="especial_ruim">Especial Ruim</option>
+                                </select>
+                                <input type="number" id="new-penalty-weight" value="5" min="1" max="50" title="Peso"
+                                    class="w-16 px-2 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-center text-amber-400 font-bold focus:outline-none focus:border-purple-500">
+                                <button type="submit" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">
+                                    Add
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="penalties-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- Histórico de Prendas -->
+                    <div class="glass-panel rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="history" class="w-4 h-4 text-rose-400"></i>
+                                Histórico de Punições
+                            </h3>
+                            <button type="button" data-host-only onclick="clearPenaltyHistory()" class="text-[11px] text-zinc-500 hover:text-rose-400">Limpar</button>
+                        </div>
+                        <div id="penalty-history-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs"></div>
+                    </div>
+
+                    <!-- Dica Rápida -->
+                    <div class="glass-panel rounded-2xl p-4 text-xs text-zinc-400 space-y-1.5">
+                        <p class="font-semibold text-zinc-300 flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-4 h-4 text-purple-400"></i> Como funciona a roleta?
+                        </p>
+                        <p>1. Quando alguém errar uma categoria na aba <strong>Placar Ao Vivo</strong>, clique em <em>"Girar Roleta"</em> ao lado do nome da pessoa.</p>
+                        <p>2. Você também pode escolher manualmente quem vai pagar a prenda no seletor acima do botão GIRAR.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             ABA 4: EDITAR CATEGORIAS E INDICADOS
+        ========================================== -->
+        <div id="view-categorias" class="hidden space-y-6 animate-fade-in">
+            <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-purple-400"></i>
+                        Personalizar Categorias, Indicados e Pontuação
+                    </h2>
+                    <p class="text-xs text-zinc-400 mt-1">Edite os indicados (um por linha), altere o peso em pontos ou importe direto do seu Google Forms.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openFormsStructureModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition flex items-center gap-1.5">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Importar Perguntas do Forms
+                    </button>
+                    <button onclick="openAddCategoryModal()" class="px-3.5 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-xs font-semibold text-purple-300 transition flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Nova Categoria
+                    </button>
+                    <button onclick="resetDefaultCategories()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-zinc-200 transition flex items-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Restaurar Padrão
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtro de Busca na Edição -->
+            <div class="relative max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-edit-cats-input" oninput="renderEditCategories()" placeholder="Buscar categoria ou indicado para editar..."
+                    class="w-full pl-9 pr-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500">
+            </div>
+
+            <div id="edit-categories-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Cards editáveis gerados via JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- ==========================================
+         MODAL GENÉRICO (CONFIRMAÇÕES, JSON & FORMS)
+    ========================================== -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-zinc-900 border border-zinc-700/80 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-title" class="text-base font-bold text-white flex items-center gap-2"></h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="text-sm text-zinc-300 space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
+            <div id="modal-actions" class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-zinc-800"></div>
+        </div>
+    </div>
+
+    <!-- Container de Notificações Toast -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Banner de Transmissão Ao Vivo (Aparece na tela do Host quando um jogador gira no celular) -->
+    <div id="live-broadcast-banner" class="fixed inset-x-0 top-20 z-50 hidden justify-center px-4 pointer-events-none">
+        <div id="live-broadcast-card" class="pointer-events-auto max-w-lg w-full rounded-3xl bg-zinc-950/95 border-2 border-amber-400 shadow-2xl p-5 text-center space-y-2 animate-fade-in backdrop-blur-xl">
+            <div class="flex items-center justify-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-600/25 border border-rose-500/50 text-rose-300 text-[10px] font-black uppercase tracking-widest">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Giro Ao Vivo Recebido
+                </span>
+                <span id="live-broadcast-rarity" class="px-2.5 py-0.5 rounded-full text-[10px] font-black border"></span>
+            </div>
+            <div class="text-xs text-zinc-300 font-semibold">
+                <strong id="live-broadcast-player" class="text-amber-400 text-sm"></strong> girou a roleta no dispositivo e tirou:
+            </div>
+            <div id="live-broadcast-penalty" class="text-xl sm:text-2xl font-black text-white tracking-tight py-1"></div>
+            <button type="button" onclick="dismissLiveBroadcastBanner()" class="px-4 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[11px] font-bold text-zinc-300 transition">
+                Fechar Aviso
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         LÓGICA JAVASCRIPT COMPLETA
+    ========================================== -->
+    <script>
+        // ==========================================
+        // 1. DADOS INICIAIS (TODAS AS 29 CATEGORIAS DO TGA + PRENDAS)
+        // ==========================================
+        const DEFAULT_CATEGORIES = [
+            {
+                id: 'goty',
+                name: 'Jogo do Ano (GOTY)',
+                points: 3,
+                nominees: [
+                    'Clair Obscur: Expedition 33',
+                    'Death Stranding 2: On the Beach',
+                    'Donkey Kong Bananza',
+                    'Ghost of Yōtei',
+                    'Hades II',
+                    'Hollow Knight: Silksong'
+                ]
+            },
+            {
+                id: 'direction',
+                name: 'Melhor Direção de Jogo',
+                points: 1,
+                nominees: [
+                    'Clair Obscur: Expedition 33',
+                    'Death Stranding 2: On the Beach',
+                    'Ghost of Yōtei',
+                    'Hades II',
+                    'Split Fiction'
+                ]
+            },
+            {
+                id: 'narrative',
+                name: 'Melhor Narrativa',
+                points: 1,
+                nominees: [
+                    'Clair Obscur: Expedition 33',
+                    'Death Stranding 2: On the Beach',
+                    'Ghost of Yōtei',
+                    'Kingdom Come: Deliverance II',
+                    'Silent Hill f'
+                ]
+            },
+            {
+                id: 'art_direction',
+                name: 'Melhor Direção de Arte',
+                points: 1,
+                nominees: [
+                    'Clair Obscur: Expedition 33',
+                    'Death Stranding 2: On the Beach',
+                    'Ghost of Yōtei',
+                    'Hades II',
+                    'Hollow Knight: Silksong'
+                ]
+            },
+            {
+                id: 'score_music',
+                name: 'Melhor Trilha Sonora e Música',
+                points: 1,
+                nominees: [
+                    'Clair Obscur: Expedition 33',
+                    'Death Stranding 2: On the Beach',
+                    'Ghost of Yōtei',
+                    'Hades II',
+                    'Hollow Knight: Silksong'
+                ]
+            },
+            {
+                id: 'audio_design',
+                name: 'Melhor Design de Áudio',
+                points: 1,
+                nominees: [
+                    'Battlefield 6',
+                    'Clair Obscur: Expedition 33',
+                    'Death Stranding 2: On the Beach',
+                    'Ghost of Yōtei',
+                    'Silent Hill f'
+                ]
+            },
+            {
+                id: 'performance',
+                name: 'Melhor Performance',
+                points: 1,
+                nominees: [
+                    'Ben Starr (Clair Obscur: Expedition 33)',
+                    'Charlie Cox (Clair Obscur: Expedition 33)',
+                    'Erika Ishii (Ghost of Yōtei)',
+                    'Jennifer English (Clair Obscur: Expedition 33)',
+                    'Konatsu Kato (Silent Hill f)',
+                    'Troy Baker (Indiana Jones and the Great Circle)'
+                ]
+            },
+            {
+                id: 'accessibility',
+                name: 'Inovação em Acessibilidade',
+                points: 1,
+                nominees: [
+                    'Assassin’s Creed Shadows',
+                    'Atomfall',
+                    'Doom: The Dark Ages',
+                    'EA Sports FC 26',
+                    'South of Midnight'
+                ]
+            },
+            {
+                id: 'games_for_impact',
+                name: 'Jogos de Impacto (Games for Impact)',
+                points: 1,
+                nominees: [
+                    'Consume Me',
+                    'Despelote',
+                    'Lost Records: Bloom & Rage',
+                    'South of Midnight',
+                    'Wanderstop'
+                ]
+            },
+            {
+                id: 'ongoing_game',
+                name: 'Melhor Jogo Continuado (Ongoing)',
+                points: 1,
+                nominees: [
+                    'Final Fantasy XIV',
+                    'Fortnite',
+                    'Helldivers 2',
+                    'Marvel Rivals',
+                    'No Man’s Sky'
+                ]
+            },
+            {
+                id: 'community_support',
+                name: 'Melhor Suporte à Comunidade',
+                points: 1,
+                nominees: [
+                    'Baldur’s Gate 3',
+                    'Final Fantasy XIV',
+                    'Fortnite',
+                    'Helldivers 2',
+                    'No Man’s Sky'
+                ]
+            },
+            {
+                id: 'independent_game',
+                name: 'Melhor Jogo Independente (Indie)',
+                points: 1,
+                nominees: [
+                    'Absolum',
+                    'Ball x Pit',
+                    'Blue Prince',
+                    'Clair Obscur: Expedition 33',
+                    'Hades II',
+                    'Hollow Knight: Silksong'
+                ]
+            },
+            {
+                id: 'debut_indie',
+                name: 'Melhor Indie de Estreia',
+                points: 1,
+                nominees: [
+                    'Blue Prince',
+                    'Clair Obscur: Expedition 33',
+                    'Despelote',
+                    'Dispatch',
+                    'Megabonk'
+                ]
+            },
+            {
+                id: 'mobile_game',
+                name: 'Melhor Jogo Mobile',
+                points: 1,
+                nominees: [
+                    'Destiny: Rising',
+                    'Persona 5: The Phantom X',
+                    'Sonic Rumble',
+                    'Umamusume: Pretty Derby',
+                    'Wuthering Waves'
+                ]
+            },
+            {
+                id: 'vr_ar',
+                name: 'Melhor Jogo VR / AR',
+                points: 1,
+                nominees: [
+                    'Alien: Rogue Incursion',
+                    'Arken Age',
+                    'Ghost Town',
+                    'Marvel’s Deadpool VR',
+                    'The Midnight Walk'
+                ]
+            },
+            {
+                id: 'action_game',
+                name: 'Melhor Jogo de Ação',
+                points: 1,
+                nominees: [
+                    'Battlefield 6',
+                    'Doom: The Dark Ages',
+                    'Hades II',
+                    'Ninja Gaiden 4',
+                    'Shinobi: Art of Vengeance'
+                ]
+            },
+            {
+                id: 'action_adventure',
+                name: 'Melhor Jogo de Ação / Aventura',
+                points: 1,
+                nominees: [
+                    'Death Stranding 2: On the Beach',
+                    'Ghost of Yōtei',
+                    'Hollow Knight: Silksong',
+                    'Indiana Jones and the Great Circle',
+                    'Split Fiction'
+                ]
+            },
+            {
+                id: 'rpg',
+                name: 'Melhor RPG',
+                points: 1,
+                nominees: [
+                    'Avowed',
+                    'Clair Obscur: Expedition 33',
+                    'Kingdom Come: Deliverance II',
+                    'Monster Hunter Wilds',
+                    'The Outer Worlds 2'
+                ]
+            },
+            {
+                id: 'fighting',
+                name: 'Melhor Jogo de Luta',
+                points: 1,
+                nominees: [
+                    '2XKO',
+                    'Capcom Fighting Collection 2',
+                    'Fatal Fury: City of the Wolves',
+                    'Mortal Kombat: Legacy Kollection',
+                    'Virtua Fighter 5 R.E.V.O. World Stage'
+                ]
+            },
+            {
+                id: 'family',
+                name: 'Melhor Jogo para Família',
+                points: 1,
+                nominees: [
+                    'Donkey Kong Bananza',
+                    'Lego Party!',
+                    'Lego Voyagers',
+                    'Mario Kart World',
+                    'Sonic Racing: CrossWorlds',
+                    'Split Fiction'
+                ]
+            },
+            {
+                id: 'sim_strategy',
+                name: 'Melhor Jogo de Simulação / Estratégia',
+                points: 1,
+                nominees: [
+                    'The Alters',
+                    'Final Fantasy Tactics: The Ivalice Chronicles',
+                    'Jurassic World Evolution 3',
+                    'Sid Meier’s Civilization VII',
+                    'Tempest Rising',
+                    'Two Point Museum'
+                ]
+            },
+            {
+                id: 'sports_racing',
+                name: 'Melhor Jogo de Esportes / Corrida',
+                points: 1,
+                nominees: [
+                    'EA Sports FC 26',
+                    'F1 25',
+                    'Mario Kart World',
+                    'Rematch',
+                    'Sonic Racing: CrossWorlds'
+                ]
+            },
+            {
+                id: 'multiplayer',
+                name: 'Melhor Jogo Multiplayer',
+                points: 1,
+                nominees: [
+                    'Arc Raiders',
+                    'Battlefield 6',
+                    'Elden Ring Nightreign',
+                    'Peak',
+                    'Split Fiction'
+                ]
+            },
+            {
+                id: 'adaptation',
+                name: 'Melhor Adaptação',
+                points: 1,
+                nominees: [
+                    'A Minecraft Movie',
+                    'Devil May Cry',
+                    'Splinter Cell: Deathwatch',
+                    'The Last of Us: Temporada 2',
+                    'Until Dawn'
+                ]
+            },
+            {
+                id: 'most_anticipated',
+                name: 'Jogo Mais Aguardado',
+                points: 1,
+                nominees: [
+                    '007 First Light',
+                    'Grand Theft Auto VI',
+                    'Marvel’s Wolverine',
+                    'Resident Evil Requiem',
+                    'The Witcher IV'
+                ]
+            },
+            {
+                id: 'content_creator',
+                name: 'Melhor Criador de Conteúdo',
+                points: 1,
+                nominees: [
+                    'Caedrel',
+                    'Kai Cenat',
+                    'MoistCr1TiKaL',
+                    'Sakura Miko',
+                    'The Burnt Peanut'
+                ]
+            },
+            {
+                id: 'best_esports_game',
+                name: 'Melhor Jogo de Esports',
+                points: 1,
+                nominees: [
+                    'Counter-Strike 2',
+                    'Dota 2',
+                    'League of Legends',
+                    'Mobile Legends: Bang Bang',
+                    'Valorant'
+                ]
+            },
+            {
+                id: 'best_esports_athlete',
+                name: 'Melhor Atleta de Esports',
+                points: 1,
+                nominees: [
+                    'brawk (Brock Somerhalder)',
+                    'Chovy (Jeong Ji-hoon)',
+                    'f0rsakeN (Jason Susanto)',
+                    'Kakeru (Kakeru Watanabe)',
+                    'MenaRD (Saul Leonardo Mena II)',
+                    'ZywOo (Mathieu Herbaut)'
+                ]
+            },
+            {
+                id: 'best_esports_team',
+                name: 'Melhor Equipe de Esports',
+                points: 1,
+                nominees: [
+                    'Gen.G (League of Legends)',
+                    'NRG (Valorant)',
+                    'Team Falcons (Dota 2)',
+                    'Team Liquid PH (Mobile Legends: Bang Bang)',
+                    'Team Vitality (Counter-Strike 2)'
+                ]
+            }
+        ];
+
+        const roletaItens = [
+            // COMUM (Cinza Ardósia Uniforme - #64748B)
+            { label: "1 shot", weight: 10, rarity: "comum", color: "#64748B", textColor: "#F8FAFC" },
+            { label: "meio shot", weight: 8, rarity: "comum", color: "#64748B", textColor: "#F8FAFC" },
+            { label: "copo d'água", weight: 8, rarity: "comum", color: "#64748B", textColor: "#F8FAFC" },
+            { label: "escolher alguém pra tomar um shot", weight: 7, rarity: "comum", color: "#64748B", textColor: "#F8FAFC" },
+
+            // INCOMUM (Azul Elétrico Uniforme - #0EA5E9)
+            { label: "2 shots", weight: 6, rarity: "incomum", color: "#0EA5E9", textColor: "#0F172A" },
+            { label: "votação pra ver quem bebe", weight: 5, rarity: "incomum", color: "#0EA5E9", textColor: "#0F172A" },
+            { label: "zicar jogador (se acertar, bebe)", weight: 5, rarity: "incomum", color: "#0EA5E9", textColor: "#0F172A" },
+
+            // RARA (Roxo Neon Uniforme - #A855F7)
+            { label: "roleta de novo", weight: 4, rarity: "rara", color: "#A855F7", textColor: "#F8FAFC" },
+            { label: "escolher dupla (ambos bebem)", weight: 4, rarity: "rara", color: "#A855F7", textColor: "#F8FAFC" },
+            { label: "x1 valendo shot", weight: 4, rarity: "rara", color: "#A855F7", textColor: "#F8FAFC" },
+            { label: "girar 2 vezes", weight: 4, rarity: "rara", color: "#A855F7", textColor: "#F8FAFC" },
+
+            // ESPECIAL BOA (Dourado TGA / Bônus - #F59E0B)
+            { label: "passar a vez", weight: 3, rarity: "especial_boa", color: "#F59E0B", textColor: "#0F172A" },
+            { label: "escudo anti-shot", weight: 2, rarity: "especial_boa", color: "#F59E0B", textColor: "#0F172A" },
+            { label: "girar para alguém", weight: 3, rarity: "especial_boa", color: "#F59E0B", textColor: "#0F172A" },
+
+            // ESPECIAL RUIM (Vermelho Carmesim / Caos - #EF4444)
+            { label: "proibir palavra temática (5 min)", weight: 3, rarity: "especial_ruim", color: "#EF4444", textColor: "#F8FAFC" },
+            { label: "gatilho de trailer (10 min)", weight: 3, rarity: "especial_ruim", color: "#EF4444", textColor: "#F8FAFC" },
+            { label: "todos bebem um shot", weight: 3, rarity: "especial_ruim", color: "#EF4444", textColor: "#F8FAFC" },
+            { label: "shot + roleta de novo", weight: 3, rarity: "especial_ruim", color: "#EF4444", textColor: "#F8FAFC" }
+        ];
+
+        const RARITY_META = {
+            comum: { name: "COMUM", badgeClass: "bg-slate-600/30 text-slate-200 border-slate-500/50", defaultColor: "#64748B", defaultText: "#F8FAFC" },
+            incomum: { name: "INCOMUM", badgeClass: "bg-sky-500/20 text-sky-300 border-sky-400/50", defaultColor: "#0EA5E9", defaultText: "#0F172A" },
+            rara: { name: "RARA", badgeClass: "bg-purple-500/20 text-purple-300 border-purple-400/50", defaultColor: "#A855F7", defaultText: "#F8FAFC" },
+            especial_boa: { name: "ESPECIAL BOA", badgeClass: "bg-amber-500/25 text-amber-300 border-amber-400/60", defaultColor: "#F59E0B", defaultText: "#0F172A" },
+            especial_ruim: { name: "ESPECIAL RUIM", badgeClass: "bg-rose-500/25 text-rose-300 border-rose-400/60", defaultColor: "#EF4444", defaultText: "#F8FAFC" }
+        };
+
+        const DEFAULT_PENALTIES = roletaItens.map(item => ({ ...item }));
+
+        const STORAGE_KEY = 'tga_charneca_2026_v3';
+        const LEGACY_STORAGE_KEY = 'tga_charneca_2026_v2';
+
+        let state = {
+            categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+            players: [], // { id, name, picks: { [catId]: nominee } }
+            activePlayerId: null,
+            winners: {}, // { [catId]: nominee }
+            lastRevealedCategoryId: null,
+            locked: false,
+            lockTimestamp: null,
+            lockHash: null,
+            penalties: DEFAULT_PENALTIES.map(item => ({ ...item })),
+            removePenaltyAfterSpin: false,
+            penaltyHistory: [], // { player, penalty, rarity, time }
+            googleSheetCsvUrl: '',
+            lastSpinEvent: null // { id, player, label, rarity, probability, targetAngle, timestamp }
+        };
+
+        let isSpinning = false;
+        let currentWheelAngle = 0;
+        let audioCtx = null;
+        let cachedWheelSlices = [];
+        let cachedWheelSignature = '';
+        let activePenaltyTimers = []; // { id, player, label, rarity, totalSeconds, remainingSeconds, paused }
+        let liveRoomConfig = { dbUrl: '', roomCode: 'charneca2026', connected: false, role: 'host' };
+        let livePollInterval = null;
+        let lastRemoteHash = '';
+        let lastHandledSpinId = '';
+        let broadcastBannerTimeout = null;
+
+        function isGuestMode() {
+            return liveRoomConfig.connected && liveRoomConfig.role === 'guest';
+        }
+
+        function applyRolePermissionsUI() {
+            const guest = isGuestMode();
+            const roleBadge = document.getElementById('header-role-badge');
+            if (roleBadge) {
+                roleBadge.classList.toggle('hidden', !guest);
+            }
+
+            // Oculta controles administrativos para convidados
+            const adminIds = ['btn-toggle-lock', 'tab-categorias'];
+            adminIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', guest);
+            });
+
+            document.querySelectorAll('[data-host-only]').forEach(el => {
+                el.classList.toggle('hidden', guest);
+            });
+
+            const removeAfterChk = document.getElementById('chk-remove-after-spin')?.closest('label');
+            if (removeAfterChk) {
+                removeAfterChk.classList.toggle('hidden', guest);
+            }
+        }
+
+        function showLiveBroadcastBanner(spinEvent) {
+            const banner = document.getElementById('live-broadcast-banner');
+            const card = document.getElementById('live-broadcast-card');
+            const playerEl = document.getElementById('live-broadcast-player');
+            const penaltyEl = document.getElementById('live-broadcast-penalty');
+            const rarityEl = document.getElementById('live-broadcast-rarity');
+            if (!banner || !card || !playerEl || !penaltyEl || !rarityEl) return;
+
+            const meta = RARITY_META[spinEvent.rarity] || RARITY_META.comum;
+            const isSpecialGood = spinEvent.rarity === 'especial_boa';
+            const isSpecialBad = spinEvent.rarity === 'especial_ruim';
+
+            card.className = isSpecialGood
+                ? 'pointer-events-auto max-w-lg w-full rounded-3xl bg-zinc-950/95 border-2 border-amber-400 shadow-gold p-5 text-center space-y-2 animate-fade-in backdrop-blur-xl'
+                : isSpecialBad
+                    ? 'pointer-events-auto max-w-lg w-full rounded-3xl bg-zinc-950/95 border-2 border-rose-500 shadow-2xl p-5 text-center space-y-2 animate-fade-in backdrop-blur-xl'
+                    : 'pointer-events-auto max-w-lg w-full rounded-3xl bg-zinc-950/95 border-2 border-purple-500 shadow-2xl p-5 text-center space-y-2 animate-fade-in backdrop-blur-xl';
+
+            rarityEl.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black border ${meta.badgeClass}`;
+            rarityEl.textContent = meta.name;
+            playerEl.textContent = spinEvent.player;
+            penaltyEl.textContent = spinEvent.label;
+
+            banner.classList.remove('hidden');
+            banner.classList.add('flex');
+
+            if (broadcastBannerTimeout) clearTimeout(broadcastBannerTimeout);
+            broadcastBannerTimeout = setTimeout(() => {
+                dismissLiveBroadcastBanner();
+            }, 9000);
+        }
+
+        function dismissLiveBroadcastBanner() {
+            const banner = document.getElementById('live-broadcast-banner');
+            if (!banner) return;
+            banner.classList.add('hidden');
+            banner.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 2. PERSISTÊNCIA, NOTIFICAÇÕES & MODAIS
+        // ==========================================
+        function normalizePenaltiesList(list) {
+            if (!Array.isArray(list) || list.length === 0) {
+                return DEFAULT_PENALTIES.map(item => ({ ...item }));
+            }
+            // Se vier do formato antigo (array de strings), migra para o novo padrão Charneca
+            if (typeof list[0] === 'string') {
+                return DEFAULT_PENALTIES.map(item => ({ ...item }));
+            }
+            const legacyMap = {
+                lendaria_boa: 'especial_boa',
+                lendaria_ruim: 'especial_ruim',
+                lendaria: 'especial_ruim'
+            };
+            return list.map(item => {
+                const mappedRarity = legacyMap[item.rarity] || item.rarity;
+                const rarity = RARITY_META[mappedRarity] ? mappedRarity : 'comum';
+                const meta = RARITY_META[rarity];
+                return {
+                    label: String(item.label || '').trim() || 'Prenda',
+                    weight: Math.max(1, Number(item.weight) || 1),
+                    rarity,
+                    color: item.color || meta.defaultColor,
+                    textColor: item.textColor || meta.defaultText
+                };
+            });
+        }
+
+        function saveState(skipRemotePush = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Erro ao salvar estado no localStorage:', e);
+            }
+            if (!skipRemotePush && liveRoomConfig.connected) {
+                pushStateToLiveRoom();
+            }
+        }
+
+        function loadState() {
+            try {
+                let raw = localStorage.getItem(STORAGE_KEY);
+                let migratedFromLegacy = false;
+                if (!raw) {
+                    raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                    migratedFromLegacy = Boolean(raw);
+                }
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                state = {
+                    ...state,
+                    ...parsed,
+                    categories: Array.isArray(parsed.categories) && parsed.categories.length > 0
+                        ? parsed.categories
+                        : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+                    players: Array.isArray(parsed.players) ? parsed.players : [],
+                    winners: parsed.winners && typeof parsed.winners === 'object' ? parsed.winners : {},
+                    penalties: migratedFromLegacy
+                        ? DEFAULT_PENALTIES.map(item => ({ ...item }))
+                        : normalizePenaltiesList(parsed.penalties),
+                    penaltyHistory: Array.isArray(parsed.penaltyHistory) ? parsed.penaltyHistory : []
+                };
+                if (migratedFromLegacy) {
+                    saveState();
+                }
+            } catch (e) {
+                console.error('Erro ao carregar estado do localStorage:', e);
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                info: 'bg-zinc-900/95 border-purple-500/50 text-zinc-100'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 animate-fade-in ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function openModal(titleHtml, bodyHtml, actionsHtml = '') {
+            const modal = document.getElementById('custom-modal');
+            const titleEl = document.getElementById('modal-title');
+            const bodyEl = document.getElementById('modal-body');
+            const actionsEl = document.getElementById('modal-actions');
+
+            titleEl.innerHTML = titleHtml;
+            bodyEl.innerHTML = bodyHtml;
+            actionsEl.innerHTML = actionsHtml || `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white transition">Fechar</button>`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        // ==========================================
+        // 3. NAVEGAÇÃO POR ABAS & TRAVA ANTI-TRAPAÇA
+        // ==========================================
+        function switchTab(tabName) {
+            if (isGuestMode() && tabName === 'categorias') {
+                tabName = 'roleta';
+            }
+            const tabs = ['palpites', 'aovivo', 'roleta', 'categorias'];
+            tabs.forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (view) view.classList.toggle('hidden', t !== tabName);
+                if (btn) {
+                    if (t === tabName) {
+                        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition bg-zinc-800 text-amber-400 border border-amber-500/30';
+                    } else {
+                        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition text-zinc-400 hover:text-white hover:bg-zinc-900';
+                    }
+                }
+            });
+            if (tabName === 'roleta') {
+                const badge = document.getElementById('roulette-badge');
+                if (badge) badge.classList.add('hidden');
+                drawRouletteWheel(currentWheelAngle);
+            }
+        }
+
+        async function computeStateHash() {
+            const payload = JSON.stringify({
+                categories: state.categories.map(c => ({ id: c.id, name: c.name, points: c.points })),
+                players: state.players.map(p => ({ name: p.name, picks: p.picks }))
+            });
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12).toUpperCase();
+                }
+            } catch (e) {}
+            let hash = 0;
+            for (let i = 0; i < payload.length; i++) {
+                hash = ((hash << 5) - hash) + payload.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash).toString(16).toUpperCase().padStart(8, '0');
+        }
+
+        function promptToggleLock() {
+            if (isGuestMode()) return;
+            if (!state.locked) {
+                openModal(
+                    `<i data-lucide="lock" class="w-5 h-5 text-amber-400"></i> Travar Todos os Palpites?`,
+                    `<p class="text-xs text-zinc-300">Ao confirmar, todos os palpites dos jogadores serão bloqueados contra edição e um <strong>Hash de Integridade</strong> será gerado.</p>`,
+                    `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Cancelar</button>
+                     <button onclick="confirmToggleLock(true)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-zinc-950">Confirmar Trava</button>`
+                );
+            } else {
+                openModal(
+                    `<i data-lucide="unlock" class="w-5 h-5 text-rose-400"></i> Destravar Palpites?`,
+                    `<p class="text-xs text-zinc-300">Isso permitirá editar palpites novamente e invalidará o hash atual.</p>`,
+                    `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Cancelar</button>
+                     <button onclick="confirmToggleLock(false)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Destravar</button>`
+                );
+            }
+        }
+
+        async function confirmToggleLock(shouldLock) {
+            closeModal();
+            if (shouldLock) {
+                state.locked = true;
+                state.lockTimestamp = new Date().toLocaleString('pt-BR');
+                state.lockHash = await computeStateHash();
+                showToast('Palpites travados com sucesso!', 'success');
+            } else {
+                state.locked = false;
+                state.lockTimestamp = null;
+                state.lockHash = null;
+                showToast('Palpites destravados.', 'warning');
+            }
+            saveState();
+            renderLockStatus();
+            renderPlayersSection();
+        }
+
+        function copyHash() {
+            if (!state.lockHash) return;
+            copyTextToClipboard(`TGA 2026 Charneca Edition | Trava: ${state.lockTimestamp} | Hash: ${state.lockHash}`);
+            showToast('Hash copiado!', 'success');
+        }
+
+        function renderLockStatus() {
+            const badge = document.getElementById('header-lock-badge');
+            const bar = document.getElementById('lock-status-bar');
+            const btn = document.getElementById('btn-toggle-lock');
+            const tsEl = document.getElementById('lock-timestamp');
+            const hashEl = document.getElementById('lock-hash');
+            const addBtn = document.getElementById('btn-add-player');
+            const addInput = document.getElementById('new-player-name');
+
+            if (state.locked) {
+                if (badge) {
+                    badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                    badge.innerHTML = `<i data-lucide="lock" class="w-3 h-3"></i> Palpites Travados`;
+                }
+                if (bar) bar.classList.remove('hidden');
+                if (tsEl) tsEl.textContent = state.lockTimestamp || '';
+                if (hashEl) hashEl.textContent = state.lockHash || '--------';
+                if (btn) {
+                    btn.className = 'px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-amber-500/40 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition';
+                    btn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i> <span>Destravar Palpites</span>`;
+                }
+                if (addBtn) addBtn.disabled = true;
+                if (addInput) addInput.disabled = true;
+            } else {
+                if (badge) {
+                    badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    badge.innerHTML = `<i data-lucide="unlock" class="w-3 h-3"></i> Palpites Abertos`;
+                }
+                if (bar) bar.classList.add('hidden');
+                if (btn) {
+                    btn.className = 'px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-gold transition';
+                    btn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> <span>Travar Todos os Palpites</span>`;
+                }
+                if (addBtn) addBtn.disabled = false;
+                if (addInput) addInput.disabled = false;
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ==========================================
+        // 4. JOGADORES, PALPITES & QUADRO GERAL
+        // ==========================================
+        function handleAddPlayer(event) {
+            event.preventDefault();
+            if (state.locked || isGuestMode()) {
+                showToast('Os palpites estão travados!', 'warning');
+                return;
+            }
+            const input = document.getElementById('new-player-name');
+            const name = (input?.value || '').trim();
+            if (!name) return;
+
+            const newPlayer = {
+                id: 'plr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name,
+                picks: {}
+            };
+            state.players.push(newPlayer);
+            state.activePlayerId = newPlayer.id;
+            input.value = '';
+            saveState();
+            renderAll();
+            showToast(`${name} adicionado ao bolão!`, 'success');
+        }
+
+        function selectActivePlayer(playerId) {
+            state.activePlayerId = playerId;
+            renderPlayersSection();
+        }
+
+        function removePlayer(playerId, event) {
+            if (event) event.stopPropagation();
+            if (state.locked || isGuestMode()) {
+                showToast('Destrave os palpites antes de remover alguém.', 'warning');
+                return;
+            }
+            state.players = state.players.filter(p => p.id !== playerId);
+            if (state.activePlayerId === playerId) {
+                state.activePlayerId = state.players[0]?.id || null;
+            }
+            saveState();
+            renderAll();
+        }
+
+        function setPlayerPick(categoryId, nominee) {
+            if (state.locked || isGuestMode()) {
+                showToast('Os palpites estão travados!', 'warning');
+                return;
+            }
+            const player = state.players.find(p => p.id === state.activePlayerId);
+            if (!player) return;
+            player.picks[categoryId] = nominee;
+            saveState();
+            renderPlayersSection();
+        }
+
+        function filterPicksCategories() {
+            renderPlayerPicksGrid();
+        }
+
+        function renderPlayersSection() {
+            const pillsEl = document.getElementById('players-list-pills');
+            if (!pillsEl) return;
+
+            if (state.players.length === 0) {
+                pillsEl.innerHTML = `<p class="text-xs text-zinc-500">Nenhum jogador cadastrado ainda. Adicione acima ou importe do Google Forms.</p>`;
+                renderPlayerPicksGrid();
+                renderOverviewTable();
+                return;
+            }
+
+            if (!state.activePlayerId || !state.players.some(p => p.id === state.activePlayerId)) {
+                state.activePlayerId = state.players[0].id;
+            }
+
+            pillsEl.innerHTML = state.players.map(p => {
+                const isActive = p.id === state.activePlayerId;
+                const filled = state.categories.filter(c => Boolean(p.picks?.[c.id])).length;
+                return `
+                    <div onclick="selectActivePlayer('${p.id}')" class="cursor-pointer px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition ${isActive ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-zinc-950/90 border-zinc-800 text-zinc-300 hover:border-zinc-700'}">
+                        <span>${escapeHtml(p.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-[10px] text-zinc-400">${filled}/${state.categories.length}</span>
+                        ${(!state.locked && !isGuestMode()) ? `
+                            <button type="button" onclick="removePlayer('${p.id}', event)" class="text-zinc-500 hover:text-rose-400 ml-1" title="Remover">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            renderPlayerPicksGrid();
+            renderOverviewTable();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderPlayerPicksGrid() {
+            const container = document.getElementById('player-picks-container');
+            if (!container) return;
+
+            const activePlayer = state.players.find(p => p.id === state.activePlayerId);
+            if (!activePlayer) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const query = (document.getElementById('search-picks-input')?.value || '').toLowerCase().trim();
+            const onlyUnfilled = Boolean(document.getElementById('chk-only-unfilled')?.checked);
+
+            const filtered = state.categories.filter(cat => {
+                const pick = activePlayer.picks?.[cat.id];
+                if (onlyUnfilled && pick) return false;
+                if (!query) return true;
+                return cat.name.toLowerCase().includes(query) || cat.nominees.some(n => n.toLowerCase().includes(query));
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="glass-panel rounded-2xl p-6 text-center text-xs text-zinc-400">Nenhuma categoria encontrada para o filtro selecionado.</div>`;
+                return;
+            }
+
+            container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">` + filtered.map(cat => {
+                const selected = activePlayer.picks?.[cat.id] || '';
+                const disabledAttr = (state.locked || isGuestMode()) ? 'disabled' : '';
+                return `
+                    <div class="glass-panel rounded-2xl p-4 space-y-3 border ${selected ? 'border-zinc-700/80' : 'border-amber-500/25'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="text-xs font-bold text-white leading-snug">${escapeHtml(cat.name)}</h4>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold whitespace-nowrap">${cat.points} pt${cat.points > 1 ? 's' : ''}</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${cat.nominees.map(nom => {
+                                const isChecked = selected === nom;
+                                return `
+                                    <button type="button" ${disabledAttr} onclick="setPlayerPick('${cat.id}', '${nom.replace(/'/g, "\\'")}')"
+                                        class="w-full text-left px-3 py-2 rounded-xl border text-xs transition flex items-center justify-between gap-2 ${isChecked ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-semibold' : 'bg-zinc-950/80 border-zinc-800/90 text-zinc-300 hover:border-zinc-700'} ${(state.locked || isGuestMode()) ? 'cursor-default opacity-90' : ''}">
+                                        <span class="truncate">${escapeHtml(nom)}</span>
+                                        ${isChecked ? `<i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>` : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('') + `</div>`;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderOverviewTable() {
+            const table = document.getElementById('overview-table');
+            if (!table) return;
+
+            const query = (document.getElementById('search-overview-input')?.value || '').toLowerCase().trim();
+            const cats = state.categories.filter(c => !query || c.name.toLowerCase().includes(query) || c.nominees.some(n => n.toLowerCase().includes(query)));
+
+            if (state.players.length === 0) {
+                table.innerHTML = `<tbody><tr><td class="p-4 text-zinc-500 text-center">Adicione participantes para visualizar o quadro geral.</td></tr></tbody>`;
+                return;
+            }
+
+            const thead = `
+                <thead class="bg-zinc-950 sticky top-0 z-10 border-b border-zinc-800">
+                    <tr>
+                        <th class="p-3 text-left font-bold text-zinc-300 min-w-[200px]">Categoria</th>
+                        <th class="p-3 text-left font-bold text-emerald-400 min-w-[160px]">Vencedor Oficial</th>
+                        ${state.players.map(p => `<th class="p-3 text-left font-bold text-amber-300 min-w-[150px]">${escapeHtml(p.name)}</th>`).join('')}
+                    </tr>
+                </thead>
+            `;
+
+            const tbody = `
+                <tbody class="divide-y divide-zinc-800/70">
+                    ${cats.map(cat => {
+                        const winner = state.winners?.[cat.id] || '';
+                        return `
+                            <tr class="hover:bg-zinc-900/50">
+                                <td class="p-3 font-semibold text-zinc-200">${escapeHtml(cat.name)} <span class="text-[10px] text-zinc-500">(${cat.points}p)</span></td>
+                                <td class="p-3 font-bold ${winner ? 'text-emerald-400' : 'text-zinc-600'}">${winner ? escapeHtml(winner) : '—'}</td>
+                                ${state.players.map(p => {
+                                    const pick = p.picks?.[cat.id] || '';
+                                    let cls = 'text-zinc-300';
+                                    if (winner && pick) {
+                                        cls = pick === winner ? 'text-emerald-400 font-bold bg-emerald-500/10' : 'text-rose-400 bg-rose-500/10';
+                                    } else if (!pick) {
+                                        cls = 'text-zinc-600';
+                                    }
+                                    return `<td class="p-3 ${cls}">${pick ? escapeHtml(pick) : 'Pendente'}</td>`;
+                                }).join('')}
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            `;
+
+            table.innerHTML = thead + tbody;
+        }
+
+        // ==========================================
+        // 5. PLACAR & GABARITO AO VIVO
+        // ==========================================
+        function setCategoryWinner(categoryId, nominee) {
+            if (isGuestMode()) {
+                showToast('Apenas o Host pode marcar o vencedor oficial.', 'warning');
+                return;
+            }
+            if (state.winners[categoryId] === nominee) {
+                delete state.winners[categoryId];
+                if (state.lastRevealedCategoryId === categoryId) {
+                    state.lastRevealedCategoryId = null;
+                }
+            } else {
+                state.winners[categoryId] = nominee;
+                state.lastRevealedCategoryId = categoryId;
+                const badge = document.getElementById('roulette-badge');
+                if (badge) badge.classList.remove('hidden');
+            }
+            saveState();
+            renderAll();
+        }
+
+        function goToRouletteForPlayer(playerId) {
+            switchTab('roleta');
+            const select = document.getElementById('roulette-player-select');
+            if (select) select.value = playerId;
+        }
+
+        function renderLiveTab() {
+            const leaderboardEl = document.getElementById('leaderboard-grid');
+            const progressEl = document.getElementById('categories-progress');
+            const losersBox = document.getElementById('losers-callout');
+            const losersTitle = document.getElementById('losers-callout-title');
+            const losersBtns = document.getElementById('losers-buttons-list');
+            const catsListEl = document.getElementById('live-categories-list');
+
+            const revealedCount = state.categories.filter(c => Boolean(state.winners?.[c.id])).length;
+            if (progressEl) progressEl.textContent = `${revealedCount} / ${state.categories.length} Categorias Reveladas`;
+
+            if (leaderboardEl) {
+                if (state.players.length === 0) {
+                    leaderboardEl.innerHTML = `<p class="text-xs text-zinc-500 col-span-full">Adicione participantes na aba 1 para ver o ranking.</p>`;
+                } else {
+                    const scores = state.players.map(p => {
+                        let pts = 0;
+                        let hits = 0;
+                        state.categories.forEach(c => {
+                            const w = state.winners?.[c.id];
+                            if (w && p.picks?.[c.id] === w) {
+                                pts += Number(c.points) || 1;
+                                hits += 1;
+                            }
+                        });
+                        return { ...p, pts, hits };
+                    }).sort((a, b) => b.pts - a.pts || b.hits - a.hits);
+
+                    leaderboardEl.innerHTML = scores.map((p, idx) => `
+                        <div class="p-4 rounded-2xl bg-zinc-950/90 border ${idx === 0 && p.pts > 0 ? 'border-amber-400 shadow-gold' : 'border-zinc-800'} flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold text-zinc-500">#${idx + 1} Lugar</div>
+                                <div class="text-sm font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
+                                <div class="text-[11px] text-zinc-400">${p.hits} acerto${p.hits === 1 ? '' : 's'}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-black text-amber-400">${p.pts}</div>
+                                <div class="text-[10px] uppercase text-zinc-500 font-bold">pts</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Alerta de quem errou a última categoria revelada
+            if (losersBox && losersTitle && losersBtns) {
+                const lastCat = state.categories.find(c => c.id === state.lastRevealedCategoryId);
+                const lastWinner = lastCat ? state.winners?.[lastCat.id] : null;
+                if (lastCat && lastWinner && state.players.length > 0) {
+                    const losers = state.players.filter(p => p.picks?.[lastCat.id] && p.picks[lastCat.id] !== lastWinner);
+                    if (losers.length > 0) {
+                        losersBox.classList.remove('hidden');
+                        losersTitle.textContent = `Erraram "${lastCat.name}" (${lastWinner}): Hora da Roleta!`;
+                        losersBtns.innerHTML = losers.map(l => `
+                            <button type="button" onclick="goToRouletteForPlayer('${l.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 transition">
+                                <i data-lucide="disc" class="w-3.5 h-3.5"></i> Girar Roleta para ${escapeHtml(l.name)}
+                            </button>
+                        `).join('');
+                    } else {
+                        losersBox.classList.add('hidden');
+                    }
+                } else {
+                    losersBox.classList.add('hidden');
+                }
+            }
+
+            if (!catsListEl) return;
+            const query = (document.getElementById('search-live-input')?.value || '').toLowerCase().trim();
+            const onlyPending = Boolean(document.getElementById('chk-live-pending')?.checked);
+
+            const filteredCats = state.categories.filter(c => {
+                if (onlyPending && state.winners?.[c.id]) return false;
+                if (!query) return true;
+                return c.name.toLowerCase().includes(query) || c.nominees.some(n => n.toLowerCase().includes(query));
+            });
+
+            catsListEl.innerHTML = filteredCats.map(cat => {
+                const winner = state.winners?.[cat.id] || '';
+                return `
+                    <div class="glass-panel rounded-2xl p-4 space-y-3 border ${winner ? 'border-emerald-500/40' : 'border-zinc-800'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="text-xs font-bold text-white">${escapeHtml(cat.name)}</h4>
+                            <span class="px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-bold text-amber-400">${cat.points} pt${cat.points > 1 ? 's' : ''}</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${cat.nominees.map(nom => {
+                                const isWinner = winner === nom;
+                                return `
+                                    <button type="button" ${isGuestMode() ? 'disabled' : ''} onclick="setCategoryWinner('${cat.id}', '${nom.replace(/'/g, "\\'")}')"
+                                        class="w-full text-left px-3 py-2 rounded-xl border text-xs transition flex items-center justify-between gap-2 ${isWinner ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold' : 'bg-zinc-950/80 border-zinc-800/90 text-zinc-300 hover:border-zinc-700'}">
+                                        <span class="truncate">${escapeHtml(nom)}</span>
+                                        ${isWinner ? `<i data-lucide="trophy" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>` : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ==========================================
+        // 6. ROLETA DE PRENDAS PONDERADA (CANVAS + WEB AUDIO)
+        // ==========================================
+        function playTickSound() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(760, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } catch (e) {}
+        }
+
+        function playLegendaryFanfare() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const start = audioCtx.currentTime + idx * 0.09;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.12, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function playTimerEndAlarm() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                [880, 660, 880, 1046.5].forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const start = audioCtx.currentTime + idx * 0.14;
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.14, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.13);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.14);
+                });
+            } catch (e) {}
+        }
+
+        function extractDurationSeconds(label) {
+            const text = String(label || '').toLowerCase();
+            const minMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:min|minutos?|m\b)/);
+            if (minMatch) {
+                const mins = parseFloat(minMatch[1].replace(',', '.'));
+                if (!isNaN(mins) && mins > 0) return Math.round(mins * 60);
+            }
+            const secMatch = text.match(/(\d+)\s*(?:seg|segundos?|s\b)/);
+            if (secMatch) {
+                const secs = parseInt(secMatch[1], 10);
+                if (!isNaN(secs) && secs > 0) return secs;
+            }
+            return 0;
+        }
+
+        function startPenaltyTimer(playerName, slice) {
+            const durationSecs = extractDurationSeconds(slice.label);
+            if (durationSecs <= 0) return;
+
+            activePenaltyTimers.unshift({
+                id: 'tmr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                player: playerName,
+                label: slice.label,
+                rarity: slice.rarity,
+                totalSeconds: durationSecs,
+                remainingSeconds: durationSecs,
+                paused: false
+            });
+            renderActiveTimers();
+        }
+
+        function togglePenaltyTimerPause(timerId) {
+            const tmr = activePenaltyTimers.find(t => t.id === timerId);
+            if (!tmr) return;
+            tmr.paused = !tmr.paused;
+            renderActiveTimers();
+        }
+
+        function addTimeToPenaltyTimer(timerId, extraSeconds) {
+            const tmr = activePenaltyTimers.find(t => t.id === timerId);
+            if (!tmr) return;
+            tmr.remainingSeconds += extraSeconds;
+            tmr.totalSeconds += extraSeconds;
+            renderActiveTimers();
+        }
+
+        function removePenaltyTimer(timerId) {
+            activePenaltyTimers = activePenaltyTimers.filter(t => t.id !== timerId);
+            renderActiveTimers();
+        }
+
+        function formatSecondsMMSS(totalSecs) {
+            const safe = Math.max(0, Math.floor(totalSecs));
+            const mins = Math.floor(safe / 60);
+            const secs = safe % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function tickActivePenaltyTimers() {
+            if (activePenaltyTimers.length === 0) return;
+            let changed = false;
+            activePenaltyTimers.forEach(tmr => {
+                if (!tmr.paused && tmr.remainingSeconds > 0) {
+                    tmr.remainingSeconds -= 1;
+                    changed = true;
+                    if (tmr.remainingSeconds === 0) {
+                        playTimerEndAlarm();
+                        showToast(`Tempo encerrado para ${tmr.player}: "${tmr.label}"!`, 'warning');
+                    }
+                }
+            });
+            if (changed) renderActiveTimers();
+        }
+
+        function renderActiveTimers() {
+            const panel = document.getElementById('active-timers-panel');
+            if (!panel) return;
+
+            if (activePenaltyTimers.length === 0) {
+                panel.classList.add('hidden');
+                panel.innerHTML = '';
+                return;
+            }
+
+            panel.classList.remove('hidden');
+            panel.innerHTML = activePenaltyTimers.map(tmr => {
+                const finished = tmr.remainingSeconds <= 0;
+                const urgent = !finished && tmr.remainingSeconds <= 30;
+                const pct = tmr.totalSeconds > 0 ? Math.max(0, Math.min(100, (tmr.remainingSeconds / tmr.totalSeconds) * 100)) : 0;
+                return `
+                    <div class="p-3 rounded-2xl border ${finished ? 'bg-emerald-950/35 border-emerald-500/40' : (urgent ? 'bg-rose-950/40 border-rose-500/50' : 'bg-zinc-950/95 border-amber-500/40')} space-y-2 transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${finished ? 'text-emerald-400' : 'text-amber-400'}">
+                                    <i data-lucide="timer" class="w-3.5 h-3.5 ${!finished && !tmr.paused ? 'animate-pulse' : ''}"></i>
+                                    <span>Penalizado: ${escapeHtml(tmr.player)}</span>
+                                </div>
+                                <div class="text-xs font-semibold text-white truncate mt-0.5">${escapeHtml(tmr.label)}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2.5 py-1 rounded-xl font-mono text-sm font-black ${finished ? 'bg-emerald-500/20 text-emerald-300' : (urgent ? 'bg-rose-500/20 text-rose-300' : 'bg-zinc-900 text-amber-300')} border border-zinc-800">
+                                    ${finished ? 'CONCLUÍDO' : formatSecondsMMSS(tmr.remainingSeconds)}
+                                </span>
+                                ${!finished ? `
+                                    <button type="button" onclick="togglePenaltyTimerPause('${tmr.id}')" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs" title="${tmr.paused ? 'Retomar' : 'Pausar'}">
+                                        <i data-lucide="${tmr.paused ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button type="button" onclick="addTimeToPenaltyTimer('${tmr.id}', 60)" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold" title="Adicionar 1 minuto">
+                                        +1m
+                                    </button>
+                                ` : ''}
+                                <button type="button" onclick="removePenaltyTimer('${tmr.id}')" class="p-1.5 rounded-lg bg-zinc-800/80 hover:bg-rose-600/30 text-zinc-400 hover:text-rose-300" title="Fechar cronômetro">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+                            <div class="h-full transition-all duration-500 ${finished ? 'bg-emerald-400' : (urgent ? 'bg-rose-500' : 'bg-amber-400')}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function buildDistributedSlices(items) {
+            const totalWeight = items.reduce((acc, it) => acc + Math.max(1, Number(it.weight) || 1), 0);
+            if (totalWeight <= 0) return [];
+
+            // Mantém fatias de tamanho uniforme (entre 24 e 44 fatias) preservando a proporção exata dos pesos
+            const targetSlices = Math.min(44, Math.max(items.length * 2, 32));
+            const rawCounts = items.map((item, idx) => {
+                const w = Math.max(1, Number(item.weight) || 1);
+                const exact = (w / totalWeight) * targetSlices;
+                const count = Math.max(1, Math.round(exact));
+                return { item, itemIndex: idx, count, probability: (w / totalWeight) * 100 };
+            });
+
+            // Cria buckets embaralhados para cada prenda
+            const buckets = rawCounts.map(entry => {
+                const copies = [];
+                for (let i = 0; i < entry.count; i++) {
+                    copies.push({
+                        ...entry.item,
+                        itemIndex: entry.itemIndex,
+                        probability: entry.probability
+                    });
+                }
+                return copies;
+            });
+
+            // Embaralha a ordem dos buckets (Fisher-Yates)
+            for (let i = buckets.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [buckets[i], buckets[j]] = [buckets[j], buckets[i]];
+            }
+
+            // Distribui intercalando (round-robin com embaralhamento por rodada) para evitar fatias iguais coladas
+            const distributed = [];
+            let remaining = true;
+            let lastLabel = null;
+
+            while (remaining) {
+                remaining = false;
+                const round = [];
+                buckets.forEach(b => {
+                    if (b.length > 0) {
+                        round.push(b.pop());
+                        if (b.length > 0) remaining = true;
+                    }
+                });
+
+                for (let i = round.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [round[i], round[j]] = [round[j], round[i]];
+                }
+
+                if (round.length > 1 && round[0].label === lastLabel) {
+                    const swapIdx = round.findIndex(r => r.label !== lastLabel);
+                    if (swapIdx > 0) {
+                        [round[0], round[swapIdx]] = [round[swapIdx], round[0]];
+                    }
+                }
+
+                round.forEach(slice => {
+                    distributed.push(slice);
+                    lastLabel = slice.label;
+                });
+            }
+
+            // Evita que a última fatia encoste na primeira se forem iguais
+            if (distributed.length > 2 && distributed[0].label === distributed[distributed.length - 1].label) {
+                const mid = Math.floor(distributed.length / 2);
+                [distributed[distributed.length - 1], distributed[mid]] = [distributed[mid], distributed[distributed.length - 1]];
+            }
+
+            const arc = (Math.PI * 2) / distributed.length;
+            return distributed.map((slice, idx) => ({
+                ...slice,
+                index: idx,
+                startOffset: idx * arc,
+                endOffset: (idx + 1) * arc,
+                arc
+            }));
+        }
+
+        function getWeightedSlices(forceRebuild = false) {
+            const items = state.penalties || [];
+            if (items.length === 0) {
+                cachedWheelSlices = [];
+                cachedWheelSignature = '';
+                return [];
+            }
+
+            const signature = JSON.stringify(items.map(i => [i.label, i.weight, i.rarity, i.color]));
+            if (forceRebuild || signature !== cachedWheelSignature || cachedWheelSlices.length === 0) {
+                cachedWheelSlices = buildDistributedSlices(items);
+                cachedWheelSignature = signature;
+            }
+            return cachedWheelSlices;
+        }
+
+        function reshuffleWheelSlices() {
+            if (isSpinning) return;
+            getWeightedSlices(true);
+            drawRouletteWheel(currentWheelAngle);
+            showToast('Ordem das fatias embaralhada!', 'info');
+        }
+
+        function findSliceAtPointer(wheelAngle, slices) {
+            if (!slices || slices.length === 0) return null;
+            const twoPi = Math.PI * 2;
+            const pointerAngle = (Math.PI * 1.5 - (wheelAngle % twoPi) + twoPi) % twoPi;
+            for (let i = 0; i < slices.length; i++) {
+                if (pointerAngle >= slices[i].startOffset && pointerAngle < slices[i].endOffset) {
+                    return slices[i];
+                }
+            }
+            return slices[slices.length - 1];
+        }
+
+        function drawRouletteWheel(angle = 0) {
+            const canvas = document.getElementById('roulette-canvas');
+            if (!canvas) return;
+
+            const size = 420;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size / 2 - 8;
+
+            ctx.clearRect(0, 0, size, size);
+
+            const slices = getWeightedSlices();
+            if (slices.length === 0) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#18181b';
+                ctx.fill();
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = 'bold 14px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Adicione prendas ao lado', cx, cy);
+                return;
+            }
+
+            slices.forEach(slice => {
+                const startAngle = angle + slice.startOffset;
+                const endAngle = angle + slice.endOffset;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = slice.color || '#475569';
+                ctx.fill();
+                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = '#09090b';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + slice.arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = slice.textColor || '#F8FAFC';
+                const fontSize = slice.arc < 0.18 ? 8.5 : (slice.arc < 0.25 ? 9.5 : 11);
+                ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+                const maxLen = slice.arc < 0.18 ? 21 : 25;
+                const text = slice.label.length > maxLen ? slice.label.slice(0, maxLen - 1) + '…' : slice.label;
+                ctx.fillText(text, radius - 12, 3);
+                ctx.restore();
+            });
+
+            // Miolo central decorativo
+            ctx.beginPath();
+            ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+            ctx.fillStyle = '#09090b';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#F59E0B';
+            ctx.stroke();
+        }
+
+        function spinRoulette() {
+            if (isSpinning) return;
+            const slices = getWeightedSlices(true);
+            if (slices.length === 0) {
+                showToast('Adicione pelo menos uma prenda na roleta!', 'warning');
+                return;
+            }
+
+            isSpinning = true;
+            const btn = document.getElementById('btn-spin-roulette');
+            if (btn) btn.disabled = true;
+
+            const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+            const randomOffset = Math.random() * Math.PI * 2;
+            const targetAngle = currentWheelAngle + extraSpins + randomOffset;
+            const duration = 4000;
+            const startTime = performance.now();
+            const initialAngle = currentWheelAngle;
+            let lastSliceIdx = -1;
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - t, 3);
+                currentWheelAngle = initialAngle + (targetAngle - initialAngle) * eased;
+
+                const currentSlice = findSliceAtPointer(currentWheelAngle, slices);
+                if (currentSlice && currentSlice.index !== lastSliceIdx) {
+                    lastSliceIdx = currentSlice.index;
+                    playTickSound();
+                }
+
+                drawRouletteWheel(currentWheelAngle);
+
+                if (t < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    if (btn) btn.disabled = false;
+
+                    const winningSlice = findSliceAtPointer(currentWheelAngle, slices);
+                    if (!winningSlice) return;
+
+                    const playerSelect = document.getElementById('roulette-player-select');
+                    const selectedPlayerId = playerSelect?.value;
+                    const playerObj = state.players.find(p => p.id === selectedPlayerId);
+                    const victimName = playerObj ? playerObj.name : 'Jogador da Vez';
+                    const meta = RARITY_META[winningSlice.rarity] || RARITY_META.comum;
+                    const isSpecialGood = winningSlice.rarity === 'especial_boa';
+                    const isSpecialBad = winningSlice.rarity === 'especial_ruim';
+                    const isSpecial = isSpecialGood || isSpecialBad;
+
+                    if (isSpecial) {
+                        playLegendaryFanfare();
+                    }
+
+                    // Se a prenda possuir duração (ex: 5 min, 10 min), inicia cronômetro automaticamente
+                    startPenaltyTimer(victimName, winningSlice);
+
+                    const resultBox = document.getElementById('roulette-result-box');
+                    if (resultBox) {
+                        resultBox.className = isSpecialGood
+                            ? 'w-full p-4 rounded-2xl bg-amber-950/40 border-2 border-amber-400 shadow-gold text-center min-h-[76px] flex flex-col items-center justify-center transition-all'
+                            : isSpecialBad
+                                ? 'w-full p-4 rounded-2xl bg-rose-950/45 border-2 border-rose-500 text-center min-h-[76px] flex flex-col items-center justify-center transition-all'
+                                : 'w-full p-4 rounded-2xl bg-zinc-950/90 border border-zinc-700 text-center min-h-[76px] flex flex-col items-center justify-center transition-all';
+
+                        resultBox.innerHTML = `
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] uppercase tracking-wider text-zinc-300 font-bold">${escapeHtml(victimName)} tirou:</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${meta.badgeClass}">${meta.name} (${winningSlice.probability.toFixed(1)}%)</span>
+                            </div>
+                            <div class="text-base sm:text-lg font-extrabold ${isSpecialGood ? 'text-amber-300' : (isSpecialBad ? 'text-rose-300' : 'text-white')} mt-1">${escapeHtml(winningSlice.label)}</div>
+                        `;
+                    }
+
+                    const spinEventId = 'spin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                    lastHandledSpinId = spinEventId;
+                    state.lastSpinEvent = {
+                        id: spinEventId,
+                        player: victimName,
+                        label: winningSlice.label,
+                        rarity: winningSlice.rarity,
+                        probability: winningSlice.probability,
+                        timestamp: Date.now()
+                    };
+
+                    state.penaltyHistory.unshift({
+                        player: victimName,
+                        penalty: winningSlice.label,
+                        rarity: winningSlice.rarity,
+                        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+                    });
+
+                    const removeAfter = Boolean(document.getElementById('chk-remove-after-spin')?.checked);
+                    if (removeAfter && state.penalties.length > 1) {
+                        state.penalties.splice(winningSlice.itemIndex, 1);
+                        getWeightedSlices(true);
+                        drawRouletteWheel(currentWheelAngle);
+                    }
+
+                    saveState();
+                    renderPenaltiesList();
+                    renderPenaltyHistory();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function handleAddPenalty(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-penalty-input');
+            const raritySelect = document.getElementById('new-penalty-rarity');
+            const weightInput = document.getElementById('new-penalty-weight');
+
+            const val = (input?.value || '').trim();
+            if (!val) return;
+
+            const rarity = RARITY_META[raritySelect?.value] ? raritySelect.value : 'comum';
+            const meta = RARITY_META[rarity];
+            const weight = Math.max(1, Math.min(50, parseInt(weightInput?.value || '5', 10)));
+
+            state.penalties.push({
+                label: val,
+                weight,
+                rarity,
+                color: meta.defaultColor,
+                textColor: meta.defaultText
+            });
+
+            input.value = '';
+            saveState();
+            renderPenaltiesList();
+            drawRouletteWheel(currentWheelAngle);
+            showToast('Prenda adicionada à roleta!', 'success');
+        }
+
+        function removePenalty(index) {
+            state.penalties.splice(index, 1);
+            saveState();
+            renderPenaltiesList();
+            drawRouletteWheel(currentWheelAngle);
+        }
+
+        function resetDefaultPenalties() {
+            state.penalties = DEFAULT_PENALTIES.map(item => ({ ...item }));
+            saveState();
+            getWeightedSlices(true);
+            renderPenaltiesList();
+            drawRouletteWheel(currentWheelAngle);
+            showToast('Roleta Padrão Charneca restaurada!', 'info');
+        }
+
+        function clearPenaltyHistory() {
+            state.penaltyHistory = [];
+            saveState();
+            renderPenaltyHistory();
+            showToast('Histórico limpo.', 'info');
+        }
+
+        function renderRoulettePlayers() {
+            const select = document.getElementById('roulette-player-select');
+            if (!select) return;
+            const currentVal = select.value;
+            if (state.players.length === 0) {
+                select.innerHTML = `<option value="">Sem jogadores</option>`;
+                return;
+            }
+            select.innerHTML = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+            if (currentVal && state.players.some(p => p.id === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function renderPenaltiesList() {
+            const listEl = document.getElementById('penalties-list');
+            const countEl = document.getElementById('penalties-count');
+            const legendEl = document.getElementById('roulette-rarity-legend');
+            const items = state.penalties || [];
+            const totalWeight = items.reduce((acc, s) => acc + Math.max(1, Number(s.weight) || 1), 0);
+            const enrichedItems = items.map((item, idx) => {
+                const w = Math.max(1, Number(item.weight) || 1);
+                return {
+                    ...item,
+                    index: idx,
+                    weight: w,
+                    probability: totalWeight > 0 ? (w / totalWeight) * 100 : 0
+                };
+            });
+
+            if (countEl) countEl.textContent = `${enrichedItems.length} itens (peso total: ${totalWeight})`;
+
+            if (legendEl) {
+                const sums = { comum: 0, incomum: 0, rara: 0, especial_boa: 0, especial_ruim: 0 };
+                enrichedItems.forEach(s => {
+                    if (sums[s.rarity] !== undefined) sums[s.rarity] += s.probability;
+                });
+                legendEl.className = 'w-full grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px]';
+                legendEl.innerHTML = Object.entries(RARITY_META).map(([key, meta]) => `
+                    <div class="px-2 py-1.5 rounded-xl border ${meta.badgeClass} flex items-center justify-between gap-1 font-bold">
+                        <span class="truncate">${meta.name}</span>
+                        <span>${sums[key].toFixed(1)}%</span>
+                    </div>
+                `).join('');
+            }
+
+            if (!listEl) return;
+
+            if (enrichedItems.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-zinc-500">Nenhuma prenda cadastrada.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = enrichedItems.map(item => {
+                const meta = RARITY_META[item.rarity] || RARITY_META.comum;
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950/90 border border-zinc-800/90 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${item.color}"></span>
+                            <span class="text-zinc-200 truncate font-medium">${escapeHtml(item.label)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${meta.badgeClass}">${meta.name}</span>
+                            <span class="text-[10px] font-mono text-zinc-400" title="Peso ${item.weight}">${item.probability.toFixed(1)}%</span>
+                            ${!isGuestMode() ? `
+                                <button type="button" onclick="removePenalty(${item.index})" class="text-zinc-500 hover:text-rose-400 p-1" title="Remover">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderPenaltyHistory() {
+            const histEl = document.getElementById('penalty-history-list');
+            if (!histEl) return;
+
+            if (state.penaltyHistory.length === 0) {
+                histEl.innerHTML = `<p class="text-xs text-zinc-500">Nenhuma prenda sorteada ainda.</p>`;
+                return;
+            }
+
+            histEl.innerHTML = state.penaltyHistory.map(h => {
+                const meta = RARITY_META[h.rarity] || RARITY_META.comum;
+                return `
+                    <div class="p-2.5 rounded-xl bg-zinc-950/80 border border-zinc-800/80 flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-bold text-amber-400">${escapeHtml(h.player)}</span>
+                            <span class="text-zinc-500">→</span>
+                            <span class="text-zinc-200">${escapeHtml(h.penalty)}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${meta.badgeClass}">${meta.name}</span>
+                        </div>
+                        <span class="text-[10px] text-zinc-500 flex-shrink-0">${escapeHtml(h.time)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 7. EDITAR CATEGORIAS & IMPORTAR DO GOOGLE FORMS
+        // ==========================================
+        function renderEditCategories() {
+            const container = document.getElementById('edit-categories-container');
+            if (!container) return;
+
+            const query = (document.getElementById('search-edit-cats-input')?.value || '').toLowerCase().trim();
+            const cats = state.categories.filter(c => !query || c.name.toLowerCase().includes(query) || c.nominees.some(n => n.toLowerCase().includes(query)));
+
+            container.innerHTML = cats.map(cat => `
+                <div class="glass-panel rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <input type="text" value="${escapeHtml(cat.name)}" onchange="updateCategoryField('${cat.id}', 'name', this.value)"
+                            class="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+                        <input type="number" value="${cat.points}" min="1" max="20" onchange="updateCategoryField('${cat.id}', 'points', this.value)"
+                            class="w-14 px-2 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-bold text-amber-400 text-center" title="Pontos">
+                        <button type="button" onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400" title="Excluir categoria">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <textarea rows="5" onchange="updateCategoryNominees('${cat.id}', this.value)"
+                        class="w-full p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 focus:outline-none focus:border-purple-500">${escapeHtml(cat.nominees.join('\n'))}</textarea>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateCategoryField(catId, field, value) {
+            const cat = state.categories.find(c => c.id === catId);
+            if (!cat) return;
+            if (field === 'points') {
+                cat.points = Math.max(1, parseInt(value, 10) || 1);
+            } else {
+                cat.name = String(value || '').trim() || cat.name;
+            }
+            saveState();
+            renderAll();
+        }
+
+        function updateCategoryNominees(catId, rawLines) {
+            const cat = state.categories.find(c => c.id === catId);
+            if (!cat) return;
+            const list = String(rawLines || '').split('\n').map(s => s.trim()).filter(Boolean);
+            if (list.length > 0) {
+                cat.nominees = list;
+                saveState();
+                renderAll();
+                showToast('Indicados atualizados!', 'success');
+            }
+        }
+
+        function deleteCategory(catId) {
+            state.categories = state.categories.filter(c => c.id !== catId);
+            saveState();
+            renderAll();
+            showToast('Categoria removida.', 'info');
+        }
+
+        function openAddCategoryModal() {
+            openModal(
+                `<i data-lucide="plus-circle" class="w-5 h-5 text-purple-400"></i> Nova Categoria`,
+                `<div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-semibold text-zinc-200 mb-1">Nome da Categoria:</label>
+                        <input type="text" id="new-cat-name" placeholder="Ex: Player's Voice" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-zinc-200 mb-1">Pontuação:</label>
+                        <input type="number" id="new-cat-points" value="1" min="1" max="20" class="w-24 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-amber-400 font-bold">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-zinc-200 mb-1">Indicados (um por linha):</label>
+                        <textarea id="new-cat-nominees" rows="5" placeholder="Jogo 1&#10;Jogo 2&#10;Jogo 3" class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-200"></textarea>
+                    </div>
+                </div>`,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-200">Cancelar</button>
+                 <button onclick="confirmAddCategory()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white">Adicionar</button>`
+            );
+        }
+
+        function confirmAddCategory() {
+            const name = (document.getElementById('new-cat-name')?.value || '').trim();
+            const points = Math.max(1, parseInt(document.getElementById('new-cat-points')?.value || '1', 10));
+            const nominees = (document.getElementById('new-cat-nominees')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+            if (!name || nominees.length === 0) {
+                showToast('Preencha o nome e pelo menos um indicado.', 'warning');
+                return;
+            }
+            state.categories.push({
+                id: 'cat_' + Date.now(),
+                name,
+                points,
+                nominees
+            });
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('Categoria criada!', 'success');
+        }
+
+        function resetDefaultCategories() {
+            state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            saveState();
+            renderAll();
+            showToast('Categorias restauradas para o padrão TGA 2026.', 'info');
+        }
+
+        function openFormsStructureModal() {
+            openModal(
+                `<i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i> Importar Perguntas do Google Forms`,
+                `<div class="space-y-3 text-xs">
+                    <p class="text-zinc-300">Abra seu Google Forms na tela de visualização, aperte <strong>Ctrl+A</strong> e <strong>Ctrl+C</strong>, e cole abaixo:</p>
+                    <textarea id="forms-raw-text" rows="8" placeholder="Cole aqui o texto copiado do formulário..." class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-200"></textarea>
+                </div>`,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-200">Cancelar</button>
+                 <button onclick="parseFormsRawText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Importar Estrutura</button>`
+            );
+        }
+
+        function parseFormsRawText() {
+            const raw = document.getElementById('forms-raw-text')?.value || '';
+            const blocks = raw.split(/\n\s*\n/).map(b => b.split('\n').map(l => l.trim()).filter(Boolean)).filter(b => b.length >= 2);
+            const parsedCats = [];
+            blocks.forEach((lines, idx) => {
+                const title = lines[0].replace(/\*$/, '').trim();
+                if (/nome|e-?mail|carimbo|obrigat[óo]ri/i.test(title)) return;
+                const nominees = lines.slice(1).filter(l => !/^sua resposta$/i.test(l));
+                if (nominees.length >= 2) {
+                    parsedCats.push({
+                        id: 'cat_imp_' + idx + '_' + Date.now(),
+                        name: title,
+                        points: /jogo do ano|goty/i.test(title) ? 3 : 1,
+                        nominees
+                    });
+                }
+            });
+            if (parsedCats.length === 0) {
+                showToast('Não foi possível identificar perguntas e opções no texto.', 'warning');
+                return;
+            }
+            state.categories = parsedCats;
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(`${parsedCats.length} categorias importadas do formulário!`, 'success');
+        }
+
+        // ==========================================
+        // 8. SINCRONIZAÇÃO GOOGLE FORMS / SHEETS CSV & BACKUP JSON
+        // ==========================================
+        function parseCsvRows(text) {
+            const rows = [];
+            let row = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+                if (ch === '"' && inQuotes && next === '"') {
+                    cur += '"';
+                    i++;
+                } else if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    row.push(cur.trim());
+                    cur = '';
+                } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+                    if (ch === '\r' && next === '\n') i++;
+                    row.push(cur.trim());
+                    if (row.some(cell => cell !== '')) rows.push(row);
+                    row = [];
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            if (cur.length > 0 || row.length > 0) {
+                row.push(cur.trim());
+                if (row.some(cell => cell !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function openGoogleFormsModal() {
+            openModal(
+                `<i data-lucide="sheet" class="w-5 h-5 text-emerald-400"></i> Puxar Respostas do Google Forms / Sheets`,
+                `<div class="space-y-3 text-xs">
+                    <p class="text-zinc-300">Cole o link <strong>CSV publicado na web</strong> da planilha vinculada ao seu Google Forms ou cole o conteúdo CSV direto abaixo:</p>
+                    <div>
+                        <label class="block font-semibold text-zinc-200 mb-1">Link CSV Publicado (Google Sheets):</label>
+                        <input type="url" id="gsheet-csv-url" value="${escapeHtml(state.googleSheetCsvUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+                            class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-zinc-200 mb-1">Ou cole o CSV diretamente aqui:</label>
+                        <textarea id="gsheet-csv-raw" rows="5" placeholder="Carimbo de data/hora,Seu Nome,Jogo do Ano (GOTY),..." class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-200 font-mono text-[11px]"></textarea>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-zinc-300 cursor-pointer">
+                        <input type="checkbox" id="chk-sync-build-cats" checked class="accent-emerald-500 rounded">
+                        <span>Criar/atualizar categorias e opções automaticamente conforme as colunas da planilha</span>
+                    </label>
+                </div>`,
+                `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-200">Cancelar</button>
+                 <button onclick="syncFromGoogleSheetCsv()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Sincronizar Agora</button>`
+            );
+        }
+
+        async function syncFromGoogleSheetCsv() {
+            const url = (document.getElementById('gsheet-csv-url')?.value || '').trim();
+            let csvText = (document.getElementById('gsheet-csv-raw')?.value || '').trim();
+            const rebuildCats = Boolean(document.getElementById('chk-sync-build-cats')?.checked);
+
+            if (!csvText && url) {
+                try {
+                    const resp = await fetch(url);
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    csvText = await resp.text();
+                    state.googleSheetCsvUrl = url;
+                } catch (e) {
+                    showToast('Não foi possível baixar o CSV. Tente colar o texto CSV diretamente.', 'error');
+                    return;
+                }
+            }
+
+            if (!csvText) {
+                showToast('Informe a URL CSV ou cole o conteúdo da planilha.', 'warning');
+                return;
+            }
+
+            const rows = parseCsvRows(csvText);
+            if (rows.length < 2) {
+                showToast('Planilha vazia ou sem respostas.', 'warning');
+                return;
+            }
+
+            const headers = rows[0];
+            const dataRows = rows.slice(1);
+            let nameColIdx = headers.findIndex(h => /nome|jogador|participante|apelido/i.test(h));
+            if (nameColIdx === -1) nameColIdx = headers.length > 1 ? 1 : 0;
+
+            const catCols = [];
+            headers.forEach((h, idx) => {
+                if (idx === nameColIdx) return;
+                if (/carimbo|timestamp|e-?mail|pontua[çc][ãa]o/i.test(h)) return;
+                catCols.push({ colIdx: idx, header: h });
+            });
+
+            if (rebuildCats && catCols.length > 0) {
+                state.categories = catCols.map((c, idx) => {
+                    const existing = state.categories.find(ec => ec.name.toLowerCase() === c.header.toLowerCase());
+                    const nomineesSet = new Set(existing ? existing.nominees : []);
+                    dataRows.forEach(r => {
+                        if (r[c.colIdx]) nomineesSet.add(r[c.colIdx]);
+                    });
+                    return {
+                        id: existing ? existing.id : ('cat_csv_' + idx),
+                        name: c.header,
+                        points: existing ? existing.points : (/jogo do ano|goty/i.test(c.header) ? 3 : 1),
+                        nominees: Array.from(nomineesSet)
+                    };
+                });
+            }
+
+            const importedPlayers = [];
+            dataRows.forEach((r, rIdx) => {
+                const pName = (r[nameColIdx] || '').trim();
+                if (!pName) return;
+                const picks = {};
+                catCols.forEach(c => {
+                    const val = (r[c.colIdx] || '').trim();
+                    if (!val) return;
+                    const matchedCat = state.categories.find(cat => cat.name.toLowerCase() === c.header.toLowerCase());
+                    if (matchedCat) {
+                        picks[matchedCat.id] = val;
+                        if (!matchedCat.nominees.includes(val)) matchedCat.nominees.push(val);
+                    }
+                });
+                const existingIdx = importedPlayers.findIndex(p => p.name.toLowerCase() === pName.toLowerCase());
+                const playerObj = { id: 'plr_csv_' + rIdx + '_' + Date.now(), name: pName, picks };
+                if (existingIdx >= 0) importedPlayers[existingIdx] = playerObj;
+                else importedPlayers.push(playerObj);
+            });
+
+            if (importedPlayers.length > 0) {
+                state.players = importedPlayers;
+                state.activePlayerId = importedPlayers[0].id;
+            }
+
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(`${importedPlayers.length} participantes sincronizados!`, 'success');
+        }
+
+        function openJsonModal() {
+            const jsonStr = JSON.stringify(state, null, 2);
+            openModal(
+                `<i data-lucide="file-json" class="w-5 h-5 text-purple-400"></i> Backup & Exportar / Importar JSON`,
+                `<div class="space-y-3 text-xs">
+                    <p class="text-zinc-300">Copie o JSON abaixo para salvar um backup completo do bolão ou cole um JSON salvo para restaurar:</p>
+                    <textarea id="json-backup-textarea" rows="10" class="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-200 font-mono text-[11px]">${escapeHtml(jsonStr)}</textarea>
+                </div>`,
+                `<button onclick="copyJsonBackup()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Copiar JSON</button>
+                 <button onclick="importJsonBackup()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white">Restaurar JSON Colado</button>`
+            );
+        }
+
+        function copyJsonBackup() {
+            const val = document.getElementById('json-backup-textarea')?.value || '';
+            copyTextToClipboard(val);
+            showToast('JSON copiado para a área de transferência!', 'success');
+        }
+
+        function importJsonBackup() {
+            try {
+                const raw = document.getElementById('json-backup-textarea')?.value || '';
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') throw new Error('Inválido');
+                state = {
+                    ...state,
+                    ...parsed,
+                    penalties: normalizePenaltiesList(parsed.penalties)
+                };
+                saveState();
+                closeModal();
+                renderAll();
+                showToast('Backup JSON restaurado com sucesso!', 'success');
+            } catch (e) {
+                showToast('JSON inválido. Verifique o conteúdo colado.', 'error');
+            }
+        }
+
+        // ==========================================
+        // 9. SINCRONIZAÇÃO ONLINE MULTI-DISPOSITIVO (FIREBASE REST)
+        // ==========================================
+        const LIVE_ROOM_STORAGE_KEY = 'tga_charneca_live_room_v1';
+
+        function normalizeFirebaseDbUrl(rawUrl) {
+            let url = String(rawUrl || '').trim();
+            if (!url) return '';
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+            url = url.replace(/\/+$/, '');
+            // Remove caminhos extras caso o usuário cole a URL do console
+            const match = url.match(/^(https:\/\/[^/]+\.(?:firebaseio\.com|firebasedatabase\.app))/i);
+            return match ? match[1] : url;
+        }
+
+        function getLiveRoomEndpoint() {
+            const base = normalizeFirebaseDbUrl(liveRoomConfig.dbUrl);
+            const room = (liveRoomConfig.roomCode || 'charneca2026').replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!base || !room) return '';
+            return `${base}/tga_rooms/${room}.json`;
+        }
+
+        function updateLiveRoomHeaderBadge() {
+            const btn = document.getElementById('btn-live-room');
+            const dot = document.getElementById('live-room-dot');
+            const label = document.getElementById('live-room-label');
+            if (!btn || !dot || !label) return;
+
+            if (liveRoomConfig.connected) {
+                btn.className = 'px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 font-semibold text-xs flex items-center gap-1.5 transition';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+                label.textContent = `Ao Vivo (${liveRoomConfig.roomCode})`;
+            } else {
+                btn.className = 'px-3 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 font-semibold text-xs flex items-center gap-1.5 transition';
+                dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+                label.textContent = 'Sala Online';
+            }
+        }
+
+        async function pushStateToLiveRoom() {
+            const endpoint = getLiveRoomEndpoint();
+            if (!endpoint) return;
+            try {
+                const payload = {
+                    updatedAt: Date.now(),
+                    state
+                };
+                lastRemoteHash = JSON.stringify(state);
+                await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {
+                console.warn('Falha ao enviar atualização para a sala online:', e);
+            }
+        }
+
+        async function pullStateFromLiveRoom(isInitialConnect = false) {
+            const endpoint = getLiveRoomEndpoint();
+            if (!endpoint) return false;
+            try {
+                const resp = await fetch(endpoint + '?t=' + Date.now());
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                if (!data || !data.state) return false;
+
+                const incomingJson = JSON.stringify(data.state);
+                if (!isInitialConnect && incomingJson === lastRemoteHash) {
+                    return true;
+                }
+                lastRemoteHash = incomingJson;
+
+                const prevSpinId = state.lastSpinEvent?.id || lastHandledSpinId;
+                state = {
+                    ...state,
+                    ...data.state,
+                    categories: Array.isArray(data.state.categories) && data.state.categories.length > 0 ? data.state.categories : state.categories,
+                    players: Array.isArray(data.state.players) ? data.state.players : [],
+                    winners: data.state.winners || {},
+                    penalties: normalizePenaltiesList(data.state.penalties),
+                    penaltyHistory: Array.isArray(data.state.penaltyHistory) ? data.state.penaltyHistory : []
+                };
+
+                saveState(true);
+                renderAll();
+
+                // Se outro jogador girou a roleta no celular dele, exibe o resultado e inicia cronômetro aqui também
+                const newSpin = state.lastSpinEvent;
+                if (newSpin && newSpin.id && newSpin.id !== prevSpinId && newSpin.id !== lastHandledSpinId) {
+                    lastHandledSpinId = newSpin.id;
+                    const meta = RARITY_META[newSpin.rarity] || RARITY_META.comum;
+                    const isSpecialGood = newSpin.rarity === 'especial_boa';
+                    const isSpecialBad = newSpin.rarity === 'especial_ruim';
+                    if (isSpecialGood || isSpecialBad) {
+                        playLegendaryFanfare();
+                    } else {
+                        playTickSound();
+                    }
+
+                    startPenaltyTimer(newSpin.player, { label: newSpin.label, rarity: newSpin.rarity });
+                    showLiveBroadcastBanner(newSpin);
+
+                    const resultBox = document.getElementById('roulette-result-box');
+                    if (resultBox) {
+                        resultBox.className = isSpecialGood
+                            ? 'w-full p-4 rounded-2xl bg-amber-950/40 border-2 border-amber-400 shadow-gold text-center min-h-[76px] flex flex-col items-center justify-center transition-all'
+                            : isSpecialBad
+                                ? 'w-full p-4 rounded-2xl bg-rose-950/45 border-2 border-rose-500 text-center min-h-[76px] flex flex-col items-center justify-center transition-all'
+                                : 'w-full p-4 rounded-2xl bg-zinc-950/90 border border-zinc-700 text-center min-h-[76px] flex flex-col items-center justify-center transition-all';
+                        resultBox.innerHTML = `
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] uppercase tracking-wider text-zinc-300 font-bold">${escapeHtml(newSpin.player)} tirou:</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${meta.badgeClass}">${meta.name}</span>
+                            </div>
+                            <div class="text-base sm:text-lg font-extrabold ${isSpecialGood ? 'text-amber-300' : (isSpecialBad ? 'text-rose-300' : 'text-white')} mt-1">${escapeHtml(newSpin.label)}</div>
+                        `;
+                    }
+                    showToast(`🎡 ${newSpin.player} girou a roleta: "${newSpin.label}"!`, 'info');
+                }
+                return true;
+            } catch (e) {
+                console.warn('Erro ao sincronizar sala online:', e);
+                return false;
+            }
+        }
+
+        function startLiveRoomPolling() {
+            if (livePollInterval) clearInterval(livePollInterval);
+            livePollInterval = setInterval(() => {
+                if (liveRoomConfig.connected && !isSpinning) {
+                    pullStateFromLiveRoom(false);
+                }
+            }, 2500);
+        }
+
+        function buildInviteUrl(role = 'guest') {
+            const url = new URL(window.location.href);
+            url.searchParams.set('db', normalizeFirebaseDbUrl(liveRoomConfig.dbUrl));
+            url.searchParams.set('room', (liveRoomConfig.roomCode || 'charneca2026').replace(/[^a-zA-Z0-9_-]/g, ''));
+            url.searchParams.set('role', role);
+            return url.toString();
+        }
+
+        function openLiveSyncModal() {
+            const guestLink = liveRoomConfig.dbUrl ? buildInviteUrl('guest') : '';
+            const hostLink = liveRoomConfig.dbUrl ? buildInviteUrl('host') : '';
+            openModal(
+                `<i data-lucide="radio" class="w-5 h-5 text-emerald-400"></i> Sala Online (Jogadores Giram no Celular → Aparece na Live)`,
+                `<div class="space-y-4 text-xs">
+                    <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1.5 text-zinc-300">
+                        <p class="font-bold text-amber-400">Como funciona o fluxo Live (Host) + Celular (Jogadores):</p>
+                        <ol class="list-decimal list-inside space-y-1 text-zinc-400">
+                            <li>Crie um banco gratuito no <a href="https://console.firebase.google.com/" target="_blank" class="text-purple-400 underline">Firebase Realtime Database</a> (<strong>Modo de teste</strong>) e cole a URL abaixo.</li>
+                            <li>Clique em <strong>Publicar Sala (Host)</strong> para enviar os palpites travados e o placar.</li>
+                            <li>Envie o <strong>Link dos Jogadores</strong> no grupo: eles abrem direto na Roleta (sem poder mexer no gabarito) e, quando girarem no celular, <strong>o resultado salta na tela da sua live na hora</strong>!</li>
+                        </ol>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="sm:col-span-2">
+                            <label class="block font-semibold text-zinc-200 mb-1">URL do Firebase Realtime Database:</label>
+                            <input type="url" id="live-db-url-input" value="${escapeHtml(liveRoomConfig.dbUrl || '')}"
+                                placeholder="https://bolao-charneca-default-rtdb.firebaseio.com"
+                                class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-white">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-zinc-200 mb-1">Código da Sala:</label>
+                            <input type="text" id="live-room-code-input" value="${escapeHtml(liveRoomConfig.roomCode || 'charneca2026')}"
+                                placeholder="charneca2026"
+                                class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-amber-400 font-bold">
+                        </div>
+                    </div>
+
+                    ${guestLink ? `
+                        <div class="p-3 rounded-xl bg-purple-950/35 border border-purple-500/40 space-y-2">
+                            <div class="font-bold text-purple-300 flex items-center gap-1.5">
+                                <i data-lucide="smartphone" class="w-4 h-4"></i> 1. Link dos Jogadores (Mande para os amigos):
+                            </div>
+                            <p class="text-[11px] text-zinc-400">Abre direto na Roleta em modo convidado (bloqueia edição de gabarito e categorias).</p>
+                            <div class="flex gap-2">
+                                <input type="text" readonly value="${escapeHtml(guestLink)}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 font-mono">
+                                <button type="button" onclick="copyInviteLink('guest')" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold whitespace-nowrap">Copiar Link Jogadores</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 space-y-2">
+                            <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+                                <i data-lucide="monitor" class="w-4 h-4"></i> 2. Link do Host / Live (Seu PC na transmissão):
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" readonly value="${escapeHtml(hostLink)}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 font-mono">
+                                <button type="button" onclick="copyInviteLink('host')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold whitespace-nowrap">Copiar Link Host</button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>`,
+                `${liveRoomConfig.connected ? `<button onclick="disconnectLiveRoom()" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-xs font-semibold text-rose-300 mr-auto">Desconectar</button>` : ''}
+                 <button onclick="joinExistingLiveRoom()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200">Entrar (Puxar Dados)</button>
+                 <button onclick="publishAndConnectLiveRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Publicar Sala (Host)</button>`
+            );
+        }
+
+        function copyInviteLink(role = 'guest') {
+            const link = buildInviteUrl(role);
+            copyTextToClipboard(link);
+            showToast(role === 'guest' ? 'Link dos Jogadores copiado! Mande no grupo.' : 'Link do Host copiado!', 'success');
+        }
+
+        async function publishAndConnectLiveRoom() {
+            const dbUrl = normalizeFirebaseDbUrl(document.getElementById('live-db-url-input')?.value);
+            const roomCode = (document.getElementById('live-room-code-input')?.value || 'charneca2026').replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!dbUrl) {
+                showToast('Informe a URL do Firebase Realtime Database.', 'warning');
+                return;
+            }
+            liveRoomConfig = { dbUrl, roomCode, connected: true, role: 'host' };
+            localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify(liveRoomConfig));
+            applyRolePermissionsUI();
+            await pushStateToLiveRoom();
+            updateLiveRoomHeaderBadge();
+            startLiveRoomPolling();
+            openLiveSyncModal();
+            showToast('Sala publicada! Copie o Link dos Jogadores para os amigos.', 'success');
+        }
+
+        async function joinExistingLiveRoom() {
+            const dbUrl = normalizeFirebaseDbUrl(document.getElementById('live-db-url-input')?.value);
+            const roomCode = (document.getElementById('live-room-code-input')?.value || 'charneca2026').replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!dbUrl) {
+                showToast('Informe a URL do Firebase Realtime Database.', 'warning');
+                return;
+            }
+            liveRoomConfig = { dbUrl, roomCode, connected: true, role: liveRoomConfig.role || 'host' };
+            localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify(liveRoomConfig));
+            applyRolePermissionsUI();
+            const ok = await pullStateFromLiveRoom(true);
+            updateLiveRoomHeaderBadge();
+            startLiveRoomPolling();
+            closeModal();
+            if (ok) {
+                showToast(`Conectado à sala "${roomCode}" ao vivo!`, 'success');
+            } else {
+                showToast('Conectado, mas a sala ainda está vazia ou inacessível.', 'warning');
+            }
+        }
+
+        function disconnectLiveRoom() {
+            liveRoomConfig.connected = false;
+            liveRoomConfig.role = 'host';
+            localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify(liveRoomConfig));
+            applyRolePermissionsUI();
+            if (livePollInterval) clearInterval(livePollInterval);
+            updateLiveRoomHeaderBadge();
+            closeModal();
+            showToast('Desconectado da sala online.', 'info');
+        }
+
+        async function initLiveRoomFromUrlOrStorage() {
+            const params = new URLSearchParams(window.location.search);
+            const paramDb = params.get('db');
+            const paramRoom = params.get('room');
+            const paramRole = params.get('role') === 'guest' ? 'guest' : 'host';
+
+            if (paramDb) {
+                liveRoomConfig = {
+                    dbUrl: normalizeFirebaseDbUrl(paramDb),
+                    roomCode: (paramRoom || 'charneca2026').replace(/[^a-zA-Z0-9_-]/g, ''),
+                    connected: true,
+                    role: paramRole
+                };
+                localStorage.setItem(LIVE_ROOM_STORAGE_KEY, JSON.stringify(liveRoomConfig));
+                applyRolePermissionsUI();
+                updateLiveRoomHeaderBadge();
+                const ok = await pullStateFromLiveRoom(true);
+                startLiveRoomPolling();
+                if (paramRole === 'guest') {
+                    switchTab('roleta');
+                }
+                if (ok) {
+                    showToast(
+                        paramRole === 'guest'
+                            ? `Modo Jogador ativo na sala "${liveRoomConfig.roomCode}"! Escolha seu nome e gire.`
+                            : `Conectado como Host na sala "${liveRoomConfig.roomCode}"!`,
+                        'success'
+                    );
+                }
+                return;
+            }
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(LIVE_ROOM_STORAGE_KEY) || 'null');
+                if (saved && saved.dbUrl && saved.connected) {
+                    liveRoomConfig = { role: 'host', ...saved };
+                    applyRolePermissionsUI();
+                    updateLiveRoomHeaderBadge();
+                    await pullStateFromLiveRoom(true);
+                    startLiveRoomPolling();
+                    if (liveRoomConfig.role === 'guest') {
+                        switchTab('roleta');
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 10. CONTADOR REGRESSIVO PARA O EVENTO
+        // Data Oficial TGA 2026: 10 de Dezembro de 2026 às 21h30 (BRT / UTC-3)
+        // ==========================================
+        const EVENT_START_DATE = new Date('2026-12-10T21:30:00-03:00');
+
+        function updateEventCountdown() {
+            const box = document.getElementById('event-countdown-box');
+            const digitsEl = document.getElementById('countdown-digits');
+            const daysEl = document.getElementById('cd-days');
+            const hoursEl = document.getElementById('cd-hours');
+            const minsEl = document.getElementById('cd-mins');
+            const secsEl = document.getElementById('cd-secs');
+
+            if (!box || !digitsEl) return;
+
+            const now = new Date();
+            const diffMs = EVENT_START_DATE.getTime() - now.getTime();
+
+            if (diffMs <= 0) {
+                digitsEl.innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-rose-600/25 border border-rose-500/50 text-rose-300 font-bold animate-pulse">AO VIVO AGORA!</span>`;
+                return;
+            }
+
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+
+            if (daysEl) daysEl.textContent = String(days).padStart(2, '0');
+            if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0');
+            if (minsEl) minsEl.textContent = String(mins).padStart(2, '0');
+            if (secsEl) secsEl.textContent = String(secs).padStart(2, '0');
+        }
+
+        function renderAll() {
+            applyRolePermissionsUI();
+            renderLockStatus();
+            renderPlayersSection();
+            renderLiveTab();
+            renderRoulettePlayers();
+            renderPenaltiesList();
+            renderPenaltyHistory();
+            renderEditCategories();
+            drawRouletteWheel(currentWheelAngle);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+            switchTab('palpites');
+            updateEventCountdown();
+            setInterval(updateEventCountdown, 1000);
+            setInterval(tickActivePenaltyTimers, 1000);
+            initLiveRoomFromUrlOrStorage();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('view-roleta')?.classList.contains('hidden')) {
+                drawRouletteWheel(currentWheelAngle);
+            }
+        });
+    </script>
+</body>
+</html>
