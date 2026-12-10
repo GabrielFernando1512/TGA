@@ -90,7 +90,7 @@
           Sala Online
         </button>
 
-        <a href="https://www.youtube.com/@thegameawards/streams" target="_blank" rel="noopener noreferrer"
+        <a href="https://www.youtube.com/watch?v=2BzzL39yxYU" target="_blank" rel="noopener noreferrer"
            class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200 transition">
           Live Oficial
         </a>
@@ -246,11 +246,11 @@
             <span class="text-zinc-400 font-medium">Contabilização deste giro:</span>
             <div class="flex flex-wrap gap-2">
               <label class="inline-flex items-center gap-1.5 cursor-pointer text-zinc-200">
-                <input type="radio" name="spinModeRadio" value="base" checked class="text-amber-500 bg-zinc-900 border-zinc-700" />
+                <input type="radio" name="spinModeRadio" value="base" checked onchange="updateSpinAvailability()" class="text-amber-500 bg-zinc-900 border-zinc-700" />
                 <span>Roletada de Erro (abate 1 pendente)</span>
               </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer text-purple-300">
-                <input type="radio" name="spinModeRadio" value="bonus" class="text-purple-500 bg-zinc-900 border-zinc-700" />
+              <label class="host-only inline-flex items-center gap-1.5 cursor-pointer text-purple-300">
+                <input type="radio" name="spinModeRadio" value="bonus" onchange="updateSpinAvailability()" class="text-purple-500 bg-zinc-900 border-zinc-700" />
                 <span>Giro Extra / Bônus (não contabiliza)</span>
               </label>
             </div>
@@ -748,7 +748,9 @@
 
       const selectedPlayer = audit.list.find(item => item.player.id === victimSelect.value);
       const pendingSpins = selectedPlayer ? selectedPlayer.pendingSpins : 0;
-      const canSpin = pendingSpins > 0 && !isSpinning;
+      const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
+      const isBonusSpin = !isGuestMode && bonusRadio?.checked;
+      const canSpin = !isSpinning && (isBonusSpin || pendingSpins > 0);
 
       spinBtn.disabled = !canSpin;
       spinBtn.title = canSpin ? '' : 'Só é possível girar quando o jogador selecionado tiver roletadas pendentes.';
@@ -756,7 +758,9 @@
         message.textContent = isSpinning
           ? 'A roleta está girando...'
           : canSpin
-            ? `${pendingSpins} roletada(s) pendente(s).`
+            ? isBonusSpin
+              ? 'Giro bônus: não abate roletadas pendentes.'
+              : `${pendingSpins} roletada(s) pendente(s).`
             : 'Este jogador não tem roletadas pendentes.';
       }
     }
@@ -854,6 +858,11 @@
         isGuestMode = true;
         document.getElementById('roleBadge').classList.remove('hidden');
         document.querySelectorAll('.host-only').forEach(el => el.classList.add('hidden'));
+        const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
+        if (bonusRadio) {
+          bonusRadio.disabled = true;
+          document.querySelector('input[name="spinModeRadio"][value="base"]').checked = true;
+        }
         if (state.activeTab === 'categories') state.activeTab = 'roulette';
       }
 
@@ -1347,15 +1356,14 @@
       const victimId = victimSelect?.value || state.players[0]?.id;
       const audit = computeSpinAudit();
       const selectedPlayerAudit = audit.list.find(item => item.player.id === victimId);
-      if (!selectedPlayerAudit || selectedPlayerAudit.pendingSpins <= 0) {
+      const spinMode = document.querySelector('input[name="spinModeRadio"]:checked')?.value || 'base';
+      const isBonusSpin = !isGuestMode && spinMode === 'bonus';
+      if (!selectedPlayerAudit || (!isBonusSpin && selectedPlayerAudit.pendingSpins <= 0)) {
         updateSpinAvailability(audit);
         return;
       }
       const victimPlayer = state.players.find(p => p.id === victimId) || state.players[0];
       const victimName = victimPlayer ? victimPlayer.name : 'Jogador';
-
-      const spinMode = document.querySelector('input[name="spinModeRadio"]:checked')?.value || 'base';
-      const isBonusSpin = spinMode === 'bonus';
 
       isSpinning = true;
       const spinBtn = document.getElementById('spinBtn');
@@ -1429,7 +1437,7 @@
       }
 
       // Se a prenda deu giro extra, já deixa o rádio posicionado em "Giro Extra / Bônus" para o próximo giro não descontar erro
-      if (behavior.grantsExtraSpin) {
+      if (behavior.grantsExtraSpin && !isGuestMode) {
         const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
         if (bonusRadio) bonusRadio.checked = true;
       } else {
@@ -1478,7 +1486,7 @@
               <option value="">-- Selecione --</option>
               ${otherPlayers.map(p => `<option value="${p.id}" ${event.partnerId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
             </select>
-            ${event.isTargeted && event.partnerId ? `
+            ${!isGuestMode && event.isTargeted && event.partnerId ? `
               <button onclick="prepareTargetedSpin('${event.partnerId}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold">
                 Preparar giro para ${escapeHtml(event.partnerName)}
               </button>
@@ -1510,6 +1518,7 @@
     }
 
     function prepareTargetedSpin(partnerId) {
+      if (isGuestMode) return;
       const victimSelect = document.getElementById('victimSelect');
       if (victimSelect) victimSelect.value = partnerId;
       const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
