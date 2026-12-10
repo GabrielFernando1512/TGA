@@ -355,6 +355,7 @@
               GIRAR ROLETA
             </button>
             <p id="spinAvailabilityMessage" class="w-full text-center text-xs text-zinc-400"></p>
+            <p id="guestSyncStatus" class="hidden w-full text-center text-xs text-sky-300" role="status" aria-live="polite"></p>
             <button onclick="shuffleRouletteBoard()" class="host-only px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs transition">
               Embaralhar Fatias
             </button>
@@ -626,7 +627,49 @@
 
   <script>
     const STORAGE_KEY = 'tga_2026_charneca_state_v2';
+    const FIREBASE_SETTINGS_KEY = 'tga_2026_charneca_firebase_settings';
+    const DEFAULT_FIREBASE_DB_URL = 'https://bolao-charneca-2026-default-rtdb.firebaseio.com';
     const EVENT_TIMESTAMP = new Date('2026-12-10T21:30:00-03:00').getTime();
+
+    function loadFirebaseSettings() {
+      const defaults = { dbUrl: DEFAULT_FIREBASE_DB_URL, room: 'charneca2026' };
+      let raw;
+      try {
+        raw = localStorage.getItem(FIREBASE_SETTINGS_KEY);
+      } catch (error) {
+        console.error('Falha ao ler a configuração local do Firebase:', error);
+        return defaults;
+      }
+      if (!raw) return defaults;
+      try {
+        const saved = JSON.parse(raw);
+        return {
+          dbUrl: typeof saved.dbUrl === 'string' && saved.dbUrl.trim()
+            ? saved.dbUrl.trim().replace(/\/+$/, '')
+            : defaults.dbUrl,
+          room: typeof saved.room === 'string' && saved.room.trim()
+            ? saved.room.trim()
+            : defaults.room
+        };
+      } catch (error) {
+        console.error('Configuração local do Firebase inválida:', error);
+        return defaults;
+      }
+    }
+
+    function persistFirebaseSettings() {
+      try {
+        localStorage.setItem(FIREBASE_SETTINGS_KEY, JSON.stringify({
+          dbUrl: firebaseConfig.dbUrl,
+          room: firebaseConfig.room
+        }));
+        return true;
+      } catch (error) {
+        console.error('Falha ao salvar a configuração do Firebase:', error);
+        setSyncStatus('Não foi possível salvar a configuração do Firebase neste navegador.', true);
+        return false;
+      }
+    }
 
     const RARITY_CONFIG = {
       comum: { label: 'Comum', color: '#64748B', textColor: '#F8FAFC', badge: 'bg-slate-500/20 text-slate-300 border-slate-500/40' },
@@ -685,6 +728,21 @@
       { id: 'p13', label: 'escudo anti-shot', weight: 2, rarity: 'especial_boa' },
       { id: 'p17', label: 'todos bebem um shot', weight: 3, rarity: 'especial_ruim' },
       { id: 'p18', label: 'shot + roleta de novo', weight: 3, rarity: 'especial_ruim' }
+    ];
+
+    const X1_RPS_CHOICES = [
+      { id: 'rock', label: '✊ Pedra' },
+      { id: 'paper', label: '✋ Papel' },
+      { id: 'scissors', label: '✌ Tesoura' }
+    ];
+
+    const X1_BLACKJACK_SUITS = ['♠', '♥', '♦', '♣'];
+    const X1_BLACKJACK_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    const X1_TICTACTOE_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
     ];
 
     function isTimedPenalty(label) {
@@ -747,7 +805,8 @@
         penalties: structuredClone(DEFAULT_PENALTIES),
         wheelSlices: [],
         history: [],
-        lastSpinEvent: null
+        lastSpinEvent: null,
+        processedGuestActions: []
       };
     }
 
@@ -755,7 +814,13 @@
     let isGuestMode = false;
     let guestPlayerId = null;
     let podiumDismissed = false;
-    let firebaseConfig = { dbUrl: '', room: 'charneca2026', pollTimer: null, lastSyncKey: '' };
+    let firebaseConfig = {
+      ...loadFirebaseSettings(),
+      pollTimer: null,
+      lastSyncKey: '',
+      processingGuestActions: false,
+      guestActionQueue: Promise.resolve()
+    };
     let isSpinning = false;
     let currentAngle = 0;
 
@@ -781,7 +846,10 @@
           picks: parsed.picks && typeof parsed.picks === 'object' ? parsed.picks : {},
           winners: parsed.winners && typeof parsed.winners === 'object' ? parsed.winners : {},
           penalties: sanitizePenalties(savedPenalties),
-          history: Array.isArray(parsed.history) ? parsed.history : []
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          processedGuestActions: Array.isArray(parsed.processedGuestActions)
+            ? parsed.processedGuestActions.slice(-500)
+            : []
         };
         delete merged.timers;
         if (removedPenalties || !Array.isArray(merged.wheelSlices) || !merged.wheelSlices.length) {
@@ -797,7 +865,7 @@
 
     function saveState(pushRemote = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (pushRemote && firebaseConfig.dbUrl && !isGuestMode) {
+      if (pushRemote && firebaseConfig.dbUrl && !isGuestMode && !firebaseConfig.processingGuestActions) {
         pushStateToFirebase();
       }
     }
@@ -1143,6 +1211,13 @@
         isGuestMode = true;
         document.getElementById('roleBadge').classList.remove('hidden');
         document.querySelectorAll('.host-only').forEach(el => el.classList.add('hidden'));
+        const guestSyncStatus = document.getElementById('guestSyncStatus');
+        if (guestSyncStatus) {
+          guestSyncStatus.classList.remove('hidden');
+          setGuestSyncStatus(firebaseConfig.dbUrl
+            ? 'Conectando à sala...'
+            : 'Sem conexão com a sala; as ações não serão compartilhadas.', !firebaseConfig.dbUrl);
+        }
         const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
         if (bonusRadio) {
           bonusRadio.disabled = true;
@@ -1151,7 +1226,12 @@
         if (state.activeTab === 'categories') state.activeTab = 'roulette';
       }
 
+      if (role !== 'guest' && (db || room)) persistFirebaseSettings();
       if (firebaseConfig.dbUrl) {
+        if (!isGuestMode) {
+          document.getElementById('guestSyncStatus')?.classList.remove('hidden');
+          setGuestSyncStatus(`Conectando à sala "${firebaseConfig.room}"...`);
+        }
         startFirebasePolling();
       }
     }
@@ -1212,6 +1292,7 @@
       const label = document.getElementById('victimSelectLabel');
       if (label) label.textContent = player ? `Você: ${player.name}` : 'Jogador:';
       updateSpinAvailability();
+      if (guestPlayerId) flushPendingGuestActions();
     }
 
     function confirmGuestIdentity() {
@@ -1922,7 +2003,7 @@
       if (victimPlayer) victimPlayer.rouletteSpins = (Number(victimPlayer.rouletteSpins) || 0) + 1;
 
       const event = {
-        id: 'spin_' + Date.now(),
+        id: `spin_${Date.now()}_${Math.random().toString(36).slice(2, 8) || '0'}`,
         victimId: victimPlayer ? victimPlayer.id : null,
         victim: victimName,
         partnerId: null,
@@ -1973,6 +2054,7 @@
       }
 
       saveState(true);
+      if (isGuestMode) submitGuestAction({ action: 'spin', event });
     }
 
     function updateSpinResultUI(event) {
@@ -1991,6 +2073,8 @@
 
       const needsPartner = event.isDuo || event.isTargeted;
       const otherPlayers = state.players.filter(p => p.name.toLowerCase() !== (event.victim || '').toLowerCase());
+      const guestOwnsX1 = isGuestMode && event.victimId === guestPlayerId &&
+        (event.label || '').toLowerCase().includes('x1');
 
       let html = '';
       if (needsPartner && otherPlayers.length) {
@@ -1998,7 +2082,8 @@
         html += `
           <div class="inline-flex flex-wrap items-center justify-center gap-2 mt-1 bg-zinc-900 border border-purple-500/40 rounded-xl px-3 py-2 text-xs">
             <span class="text-purple-300 font-semibold">${promptLabel}</span>
-            <select onchange="setSpinPartner('${event.id}', this.value)" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-white">
+            <select onchange="setSpinPartner('${event.id}', this.value)" ${(isGuestMode && !guestOwnsX1) || state.eventEnded ? 'disabled' : ''}
+                    class="bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-white">
               <option value="">-- Selecione --</option>
               ${otherPlayers.map(p => `<option value="${p.id}" ${event.partnerId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
             </select>
@@ -2031,15 +2116,19 @@
     }
 
     function setSpinPartner(eventId, partnerId) {
-      if (state.eventEnded) return;
       const ev = state.history.find(h => h.id === eventId);
-      if (!ev) return;
+      if (!ev || state.eventEnded ||
+          (isGuestMode && (!(ev.label || '').toLowerCase().includes('x1') || ev.victimId !== guestPlayerId || ev.completed))) return;
       const previousPartnerId = ev.partnerId;
       const partner = state.players.find(p => p.id === partnerId);
+      if (partner && partner.id === ev.victimId) return;
       ev.partnerId = partner ? partner.id : null;
       ev.partnerName = partner ? partner.name : null;
       if (previousPartnerId !== ev.partnerId) {
-        if ((ev.label || '').toLowerCase().includes('x1')) ev.shotLoserId = null;
+        if ((ev.label || '').toLowerCase().includes('x1')) {
+          ev.shotLoserId = null;
+          ev.x1Game = null;
+        }
         syncShotShields(ev);
         syncEventShotRecords(ev);
       }
@@ -2053,6 +2142,9 @@
       renderShotCounters();
       renderPenaltyHistory();
       saveState(true);
+      if (isGuestMode) {
+        submitGuestAction({ action: 'x1-partner', eventId, partnerId: ev.partnerId });
+      }
     }
 
     function setX1Loser(eventId, playerId) {
@@ -2060,6 +2152,8 @@
       const event = state.history.find(item => item.id === eventId);
       if (!event || !(event.label || '').toLowerCase().includes('x1')) return;
       const player = state.players.find(item => item.id === playerId);
+      if (player && ![event.victimId, event.partnerId].includes(player.id)) return;
+      if (event.shotLoserId !== (player ? player.id : null)) event.x1Game = null;
       event.shotLoserId = player ? player.id : null;
       if (state.lastSpinEvent?.id === eventId) {
         state.lastSpinEvent = { ...event };
@@ -2070,9 +2164,11 @@
     }
 
     function registerX1Loss(eventId) {
-      if (isGuestMode || state.eventEnded) return;
       const event = state.history.find(item => item.id === eventId);
-      if (!event || !event.shotLoserId) return;
+      if (!event || state.eventEnded || !event.partnerId ||
+          !(event.label || '').toLowerCase().includes('x1') ||
+          (isGuestMode && (!isGuestX1Participant(event) || event.completed)) ||
+          ![event.victimId, event.partnerId].includes(event.shotLoserId)) return;
       event.completed = true;
       event.autoCompleted = false;
       syncShotShields(event);
@@ -2090,6 +2186,260 @@
       renderShotCounters();
       renderPenaltyHistory();
       saveState(true);
+      if (isGuestMode) submitGuestAction({ action: 'x1-register-loss', eventId });
+    }
+
+    function canEditX1Game(event) {
+      return !state.eventEnded && Boolean(event) && !event.completed &&
+        (event.label || '').toLowerCase().includes('x1') &&
+        (!isGuestMode || isGuestX1Participant(event)) &&
+        state.players.some(player => player.id === event.victimId) &&
+        state.players.some(player => player.id === event.partnerId) &&
+        event.partnerId !== event.victimId;
+    }
+
+    function isGuestX1Participant(event) {
+      return isGuestMode && Boolean(guestPlayerId) && Boolean(event) &&
+        [event.victimId, event.partnerId].includes(guestPlayerId);
+    }
+
+    function saveX1GameProgress(event) {
+      if (state.lastSpinEvent?.id === event.id) state.lastSpinEvent = { ...event };
+      renderPenaltyHistory();
+      saveState(true);
+    }
+
+    function startX1Game(eventId, type, submitAction = true) {
+      const event = state.history.find(item => item.id === eventId);
+      if (!canEditX1Game(event) || !['rps', 'tictactoe', 'dice', 'blackjack'].includes(type)) return;
+      event.shotLoserId = null;
+      if (type === 'rps') {
+        event.x1Game = { type, status: 'playing', round: 1, stage: 'first', choices: {} };
+      } else if (type === 'dice') {
+        event.x1Game = { type, status: 'playing', round: 1, stage: 'first', rolls: {} };
+      } else if (type === 'blackjack') {
+        const deck = createX1BlackjackDeck();
+        event.x1Game = {
+          type,
+          status: 'playing',
+          deck,
+          deckIndex: 4,
+          hands: {
+            [event.victimId]: deck.slice(0, 2),
+            [event.partnerId]: deck.slice(2, 4)
+          },
+          stood: { [event.victimId]: false, [event.partnerId]: false },
+          turnId: event.victimId
+        };
+      } else {
+        event.x1Game = { type, status: 'playing', board: Array(9).fill(''), turnId: event.victimId };
+      }
+      saveX1GameProgress(event);
+      if (isGuestMode && submitAction) submitGuestAction({ action: 'x1-start', eventId, gameType: type });
+    }
+
+    function finishX1Game(event, winnerId) {
+      const game = event.x1Game;
+      const loserId = winnerId === event.victimId ? event.partnerId : event.victimId;
+      game.status = 'finished';
+      game.winnerId = winnerId;
+      game.loserId = loserId;
+      event.shotLoserId = loserId;
+    }
+
+    function createX1BlackjackDeck() {
+      const deck = X1_BLACKJACK_SUITS.flatMap(suit =>
+        X1_BLACKJACK_RANKS.map(rank => ({ rank, suit })));
+      for (let index = deck.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [deck[index], deck[swapIndex]] = [deck[swapIndex], deck[index]];
+      }
+      return deck;
+    }
+
+    function getX1BlackjackScore(hand) {
+      let total = 0;
+      let aces = 0;
+      hand.forEach(card => {
+        if (card.rank === 'A') {
+          total += 11;
+          aces += 1;
+        } else if (['J', 'Q', 'K'].includes(card.rank)) {
+          total += 10;
+        } else {
+          total += Number(card.rank);
+        }
+      });
+      while (total > 21 && aces > 0) {
+        total -= 10;
+        aces -= 1;
+      }
+      return total;
+    }
+
+    function finishX1Blackjack(event) {
+      const game = event.x1Game;
+      const firstScore = getX1BlackjackScore(game.hands[event.victimId]);
+      const secondScore = getX1BlackjackScore(game.hands[event.partnerId]);
+      const firstBust = firstScore > 21;
+      const secondBust = secondScore > 21;
+
+      if ((firstBust && secondBust) || (!firstBust && !secondBust && firstScore === secondScore)) {
+        game.status = 'draw';
+        game.notice = firstBust ? 'Ambos passaram de 21: empate.' : 'Empate na pontuação.';
+        event.shotLoserId = null;
+      } else {
+        const winnerId = firstBust ? event.partnerId
+          : secondBust ? event.victimId
+            : firstScore > secondScore ? event.victimId : event.partnerId;
+        finishX1Game(event, winnerId);
+      }
+    }
+
+    function advanceX1BlackjackTurn(event) {
+      const game = event.x1Game;
+      if (!game.stood[event.victimId]) {
+        game.turnId = event.victimId;
+      } else if (!game.stood[event.partnerId]) {
+        game.turnId = event.partnerId;
+      } else {
+        finishX1Blackjack(event);
+      }
+    }
+
+    function hitX1Blackjack(eventId) {
+      const event = state.history.find(item => item.id === eventId);
+      const game = event && event.x1Game;
+      if (!canEditX1Game(event) || !game || game.type !== 'blackjack' || game.status !== 'playing') return;
+      const playerId = game.turnId;
+      if (isGuestMode && guestPlayerId !== playerId) return;
+      if (game.stood[playerId]) return;
+      const card = game.deck[game.deckIndex];
+      if (!card) return;
+      game.hands[playerId].push(card);
+      game.deckIndex += 1;
+      if (getX1BlackjackScore(game.hands[playerId]) > 21) {
+        game.stood[playerId] = true;
+        advanceX1BlackjackTurn(event);
+      }
+      saveX1GameProgress(event);
+      if (isGuestMode) submitGuestAction({ action: 'x1-blackjack-hit', eventId });
+    }
+
+    function standX1Blackjack(eventId) {
+      const event = state.history.find(item => item.id === eventId);
+      const game = event && event.x1Game;
+      if (!canEditX1Game(event) || !game || game.type !== 'blackjack' || game.status !== 'playing') return;
+      if (isGuestMode && guestPlayerId !== game.turnId) return;
+      game.stood[game.turnId] = true;
+      advanceX1BlackjackTurn(event);
+      saveX1GameProgress(event);
+      if (isGuestMode) submitGuestAction({ action: 'x1-blackjack-stand', eventId });
+    }
+
+    function restartX1Blackjack(eventId) {
+      const event = state.history.find(item => item.id === eventId);
+      if (!event || event.x1Game?.type !== 'blackjack' || event.x1Game.status !== 'draw' ||
+          !canEditX1Game(event)) return;
+      startX1Game(eventId, 'blackjack', false);
+      if (isGuestMode) submitGuestAction({ action: 'x1-restart', eventId });
+    }
+
+    function playX1RpsChoice(eventId, choiceId) {
+      if (!X1_RPS_CHOICES.some(choice => choice.id === choiceId)) return;
+      const event = state.history.find(item => item.id === eventId);
+      const game = event && event.x1Game;
+      if (!canEditX1Game(event) || !game || game.type !== 'rps' || game.status !== 'playing') return;
+      const currentPlayerId = game.stage === 'second' ? event.partnerId : event.victimId;
+      if (isGuestMode && guestPlayerId !== currentPlayerId) return;
+
+      if (game.stage === 'first') {
+        game.choices = { [event.victimId]: choiceId };
+        game.stage = 'second';
+        game.notice = `Passe para ${event.partnerName} sem mostrar a primeira jogada.`;
+      } else {
+        const firstChoice = game.choices[event.victimId];
+        if (!firstChoice) return;
+        game.choices[event.partnerId] = choiceId;
+        if (firstChoice === choiceId) {
+          game.round += 1;
+          game.stage = 'first';
+          game.choices = {};
+          game.notice = 'Empate! Nova rodada.';
+        } else {
+          const firstWins =
+            (firstChoice === 'rock' && choiceId === 'scissors') ||
+            (firstChoice === 'paper' && choiceId === 'rock') ||
+            (firstChoice === 'scissors' && choiceId === 'paper');
+          finishX1Game(event, firstWins ? event.victimId : event.partnerId);
+        }
+      }
+      saveX1GameProgress(event);
+      if (isGuestMode) submitGuestAction({ action: 'x1-rps-choice', eventId, choiceId });
+    }
+
+    function rollX1Die(eventId) {
+      const event = state.history.find(item => item.id === eventId);
+      const game = event && event.x1Game;
+      if (!canEditX1Game(event) || !game || game.type !== 'dice' || game.status !== 'playing') return;
+      const playerId = game.stage === 'first' ? event.victimId : event.partnerId;
+      if (isGuestMode && guestPlayerId !== playerId) return;
+      game.rolls[playerId] = Math.floor(Math.random() * 6) + 1;
+
+      if (game.stage === 'first') {
+        game.revealedRolls = null;
+        game.notice = '';
+        game.stage = 'second';
+        game.notice = `Passe o dado para ${event.partnerName}.`;
+      } else {
+        const firstRoll = game.rolls[event.victimId];
+        const secondRoll = game.rolls[event.partnerId];
+        game.revealedRolls = { ...game.rolls };
+        if (firstRoll === secondRoll) {
+          game.round += 1;
+          game.stage = 'first';
+          game.rolls = {};
+          game.notice = 'Empate! Rolem novamente.';
+        } else {
+          finishX1Game(event, firstRoll > secondRoll ? event.victimId : event.partnerId);
+        }
+      }
+      saveX1GameProgress(event);
+      if (isGuestMode) submitGuestAction({ action: 'x1-dice-roll', eventId });
+    }
+
+    function playX1TicTacToeMove(eventId, cellIndex) {
+      const event = state.history.find(item => item.id === eventId);
+      const game = event && event.x1Game;
+      if (!canEditX1Game(event) || !game || game.type !== 'tictactoe' || game.status !== 'playing') return;
+      if (!Number.isInteger(cellIndex) || cellIndex < 0 || cellIndex >= 9 || game.board[cellIndex]) return;
+
+      const currentPlayerId = game.turnId;
+      if (isGuestMode && guestPlayerId !== currentPlayerId) return;
+      game.board[cellIndex] = currentPlayerId === event.victimId ? 'X' : 'O';
+      const winningLine = X1_TICTACTOE_LINES.find(([a, b, c]) =>
+        game.board[a] && game.board[a] === game.board[b] && game.board[a] === game.board[c]);
+
+      if (winningLine) {
+        game.winningLine = winningLine;
+        finishX1Game(event, currentPlayerId);
+      } else if (game.board.every(Boolean)) {
+        game.status = 'draw';
+        game.notice = 'Deu velha! Reinicie para jogar outra partida.';
+        event.shotLoserId = null;
+      } else {
+        game.turnId = currentPlayerId === event.victimId ? event.partnerId : event.victimId;
+      }
+      saveX1GameProgress(event);
+      if (isGuestMode) submitGuestAction({ action: 'x1-ttt-move', eventId, cellIndex });
+    }
+
+    function restartX1TicTacToe(eventId) {
+      const event = state.history.find(item => item.id === eventId);
+      if (!event || !event.x1Game || event.x1Game.type !== 'tictactoe' || event.x1Game.status !== 'draw' ||
+          !canEditX1Game(event)) return;
+      startX1Game(eventId, 'tictactoe', false);
+      if (isGuestMode) submitGuestAction({ action: 'x1-restart', eventId });
     }
 
     function prepareTargetedSpin(partnerId) {
@@ -2258,6 +2608,167 @@
       renderPenaltyHistory();
     }
 
+    function renderX1GameControls(event) {
+      const isX1Participant = isGuestX1Participant(event);
+      if (isGuestMode && !event.x1Game && !isX1Participant) return '';
+      const firstPlayer = state.players.find(player => player.id === event.victimId);
+      const secondPlayer = state.players.find(player => player.id === event.partnerId);
+      const game = event.x1Game;
+      const disabled = (isGuestMode && !isX1Participant) || state.eventEnded || event.completed;
+      const disabledAttr = disabled ? 'disabled' : '';
+      const gameButtons = isGuestMode && !isX1Participant ? '' : `
+        <div class="flex flex-wrap gap-2">
+          <button onclick="startX1Game('${event.id}', 'rps')" ${!firstPlayer || !secondPlayer || disabled ? 'disabled' : ''}
+                  class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 disabled:opacity-40 text-[11px] font-semibold">
+            Pedra, papel e tesoura
+          </button>
+          <button onclick="startX1Game('${event.id}', 'tictactoe')" ${!firstPlayer || !secondPlayer || disabled ? 'disabled' : ''}
+                  class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 disabled:opacity-40 text-[11px] font-semibold">
+            Jogo da velha
+          </button>
+          <button onclick="startX1Game('${event.id}', 'dice')" ${!firstPlayer || !secondPlayer || disabled ? 'disabled' : ''}
+                  class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 disabled:opacity-40 text-[11px] font-semibold">
+            Dados
+          </button>
+          <button onclick="startX1Game('${event.id}', 'blackjack')" ${!firstPlayer || !secondPlayer || disabled ? 'disabled' : ''}
+                  class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 disabled:opacity-40 text-[11px] font-semibold">
+            Blackjack
+          </button>
+        </div>
+      `;
+
+      let gameMarkup = '';
+      if (game && firstPlayer && secondPlayer) {
+        const winner = state.players.find(player => player.id === game.winnerId);
+        const loser = state.players.find(player => player.id === game.loserId);
+        if (game.type === 'rps' && game.status === 'playing') {
+          const currentPlayer = game.stage === 'second' ? secondPlayer : firstPlayer;
+          gameMarkup = `
+            <div class="space-y-2">
+              <p class="text-[11px] text-zinc-300">Rodada ${game.round}: <strong>${escapeHtml(currentPlayer.name)}</strong>, escolha sua jogada.</p>
+              ${game.notice ? `<p class="text-[10px] text-amber-300">${escapeHtml(game.notice)}</p>` : ''}
+              <div class="flex flex-wrap gap-2">
+                ${X1_RPS_CHOICES.map(choice => `
+                  <button onclick="playX1RpsChoice('${event.id}', '${choice.id}')" ${disabled || (isGuestMode && guestPlayerId !== currentPlayer.id) ? 'disabled' : ''}
+                          class="px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-950 hover:border-amber-400 disabled:opacity-40 text-xs text-zinc-100">
+                    ${choice.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (game.type === 'rps' && game.status === 'finished') {
+          const firstChoice = X1_RPS_CHOICES.find(choice => choice.id === game.choices?.[event.victimId]);
+          const secondChoice = X1_RPS_CHOICES.find(choice => choice.id === game.choices?.[event.partnerId]);
+          gameMarkup = `
+            <p class="text-[11px] text-zinc-300">Rodada ${game.round}: ${escapeHtml(firstPlayer.name)} ${firstChoice?.label || ''} · ${escapeHtml(secondPlayer.name)} ${secondChoice?.label || ''}</p>
+            <p class="text-xs text-emerald-300"><strong>${escapeHtml(winner?.name || 'Vencedor')}</strong> venceu; ${escapeHtml(loser?.name || 'perdedor')} perde o x1.</p>
+          `;
+        } else if (game.type === 'dice' && game.status === 'playing') {
+          const currentPlayer = game.stage === 'second' ? secondPlayer : firstPlayer;
+          gameMarkup = `
+            <div class="space-y-2">
+              <p class="text-[11px] text-zinc-300">Rodada ${game.round}: ${game.stage === 'second' ? `Passe para ${escapeHtml(currentPlayer.name)} sem revelar o primeiro dado.` : `Vez de ${escapeHtml(currentPlayer.name)}.`}</p>
+              ${game.notice ? `<p class="text-[10px] text-amber-300">${escapeHtml(game.notice)}</p>` : ''}
+              ${game.revealedRolls ? `<p class="text-[11px] text-zinc-300">Última rodada: ${escapeHtml(firstPlayer.name)} ${game.revealedRolls[event.victimId]} · ${escapeHtml(secondPlayer.name)} ${game.revealedRolls[event.partnerId]}</p>` : ''}
+              <button onclick="rollX1Die('${event.id}')" ${disabled || (isGuestMode && guestPlayerId !== currentPlayer.id) ? 'disabled' : ''}
+                      class="px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-950 hover:border-amber-400 disabled:opacity-40 text-xs text-zinc-100">
+                Rolar dado
+              </button>
+            </div>
+          `;
+        } else if (game.type === 'dice' && game.status === 'finished') {
+          gameMarkup = `
+            <p class="text-[11px] text-zinc-300">Rodada ${game.round}: ${escapeHtml(firstPlayer.name)} tirou ${game.revealedRolls?.[event.victimId]} · ${escapeHtml(secondPlayer.name)} tirou ${game.revealedRolls?.[event.partnerId]}.</p>
+            <p class="text-xs text-emerald-300"><strong>${escapeHtml(winner?.name || 'Vencedor')}</strong> venceu; ${escapeHtml(loser?.name || 'perdedor')} perde o x1.</p>
+          `;
+        } else if (game.type === 'blackjack') {
+          const firstHand = game.hands?.[event.victimId] || [];
+          const secondHand = game.hands?.[event.partnerId] || [];
+          const handMarkup = (player, hand, playerId) => `
+            <div class="rounded-lg border border-zinc-800 bg-zinc-950/80 p-2">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-semibold ${game.turnId === playerId && game.status === 'playing' ? 'text-amber-300' : 'text-zinc-300'}">${escapeHtml(player.name)}</span>
+                <span class="text-[10px] ${getX1BlackjackScore(hand) > 21 ? 'text-rose-300' : 'text-zinc-400'}">${getX1BlackjackScore(hand)}${getX1BlackjackScore(hand) > 21 ? ' · passou de 21' : ''}</span>
+              </div>
+              <div class="flex flex-wrap gap-1">
+                ${hand.map(card => `<span class="inline-flex items-center justify-center min-w-8 h-10 px-1.5 rounded border border-zinc-700 bg-white font-bold text-sm ${card.suit === '♥' || card.suit === '♦' ? 'text-rose-600' : 'text-zinc-950'}">${card.rank}${card.suit}</span>`).join('')}
+              </div>
+            </div>
+          `;
+          gameMarkup = `
+            <div class="space-y-2">
+              <p class="text-[10px] text-zinc-400">Ás vale 1 ou 11; J, Q e K valem 10. Vence quem ficar mais perto de 21 sem passar; empate se ambos passarem ou fizerem a mesma pontuação.</p>
+              ${game.status === 'playing' ? `<p class="text-[11px] text-zinc-300">Vez de <strong>${escapeHtml(state.players.find(player => player.id === game.turnId)?.name || '')}</strong>: peça carta ou pare.</p>` : ''}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${handMarkup(firstPlayer, firstHand, event.victimId)}
+                ${handMarkup(secondPlayer, secondHand, event.partnerId)}
+              </div>
+              ${game.status === 'playing' ? `
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="hitX1Blackjack('${event.id}')" ${disabled || (isGuestMode && guestPlayerId !== game.turnId) ? 'disabled' : ''}
+                          class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-zinc-950 text-xs font-bold">
+                    Pedir carta
+                  </button>
+                  <button onclick="standX1Blackjack('${event.id}')" ${disabled || (isGuestMode && guestPlayerId !== game.turnId) ? 'disabled' : ''}
+                          class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-100 text-xs font-semibold">
+                    Parar
+                  </button>
+                </div>
+              ` : ''}
+              ${game.status === 'finished' ? `<p class="text-xs text-emerald-300"><strong>${escapeHtml(winner?.name || 'Vencedor')}</strong> venceu; ${escapeHtml(loser?.name || 'perdedor')} perde o x1.</p>` : ''}
+              ${game.status === 'draw' ? `
+                <p class="text-[11px] text-amber-300">${escapeHtml(game.notice || 'Empate.')}</p>
+                <button onclick="restartX1Blackjack('${event.id}')" ${disabledAttr}
+                        class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-xs text-zinc-100">
+                  Jogar novamente
+                </button>
+              ` : ''}
+            </div>
+          `;
+        } else if (game.type === 'tictactoe') {
+          const turnPlayer = state.players.find(player => player.id === game.turnId);
+          gameMarkup = `
+            ${game.status === 'playing' ? `<p class="text-[11px] text-zinc-300">X: ${escapeHtml(firstPlayer.name)} · O: ${escapeHtml(secondPlayer.name)} · vez de <strong>${escapeHtml(turnPlayer?.name || '')}</strong></p>` : ''}
+            <div class="grid grid-cols-3 gap-1.5 w-fit">
+              ${(Array.isArray(game.board) ? game.board : Array(9).fill('')).map((mark, index) => `
+                <button onclick="playX1TicTacToeMove('${event.id}', ${index})"
+                        ${(disabled || game.status !== 'playing' || mark || (isGuestMode && guestPlayerId !== game.turnId)) ? 'disabled' : ''}
+                        aria-label="Casa ${index + 1}${mark ? `: ${mark}` : ''}"
+                        class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg border border-zinc-700 bg-zinc-950 disabled:opacity-75 hover:border-amber-400 font-display text-2xl font-bold ${mark === 'X' ? 'text-amber-300' : 'text-sky-300'}">
+                  ${mark || ''}
+                </button>
+              `).join('')}
+            </div>
+            ${game.status === 'finished' ? `<p class="text-xs text-emerald-300"><strong>${escapeHtml(winner?.name || 'Vencedor')}</strong> venceu; ${escapeHtml(loser?.name || 'perdedor')} perde o x1.</p>` : ''}
+            ${game.status === 'draw' ? `
+              <p class="text-[11px] text-amber-300">${escapeHtml(game.notice || 'Empate!')}</p>
+              <button onclick="restartX1TicTacToe('${event.id}')" ${disabledAttr}
+                      class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-xs text-zinc-100">
+                Jogar novamente
+              </button>
+            ` : ''}
+          `;
+        }
+      }
+
+      if (isGuestMode && !gameMarkup && !isX1Participant) return '';
+      return `
+        <div class="pt-2 border-t border-zinc-900 space-y-2">
+          <p class="text-[11px] font-semibold text-zinc-300">Decidir o x1 no site</p>
+          ${!secondPlayer ? '<p class="text-[10px] text-amber-300">Escolha a dupla acima para iniciar um jogo.</p>' : ''}
+          ${gameButtons}
+          ${gameMarkup}
+          ${isGuestMode && isX1Participant && game?.status === 'finished' && event.shotLoserId && !event.completed ? `
+            <button onclick="registerX1Loss('${event.id}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-500/40 text-[11px] font-semibold">
+              Registrar shot de ${escapeHtml(state.players.find(player => player.id === event.shotLoserId)?.name || 'perdedor')}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function renderPenaltyHistory() {
       const container = document.getElementById('penaltyHistoryList');
       if (!state.history.length) {
@@ -2274,6 +2785,9 @@
         const needsPartner = isDuo || isTargeted;
 
         const otherPlayers = state.players.filter(p => p.name.toLowerCase() !== (h.victim || '').toLowerCase());
+        const x1Players = [h.victimId, h.partnerId]
+          .map(playerId => state.players.find(player => player.id === playerId))
+          .filter(Boolean);
 
         let playersHeader = `<span class="text-amber-400">${escapeHtml(h.victim)}</span>`;
         if (h.partnerName) {
@@ -2329,22 +2843,23 @@
             ${needsPartner && otherPlayers.length ? `
               <div class="pt-1.5 border-t border-zinc-900 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span class="text-zinc-400">${isDuo ? 'Dupla com:' : 'Jogador escolhido:'}</span>
-                <select onchange="setSpinPartner('${h.id}', this.value)" ${state.eventEnded ? 'disabled' : ''}
+                <select onchange="setSpinPartner('${h.id}', this.value)" ${state.eventEnded || (isGuestMode && (!isX1Shot || h.victimId !== guestPlayerId)) ? 'disabled' : ''}
                         class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-zinc-200 focus:outline-none focus:border-purple-400">
                   <option value="">${h.partnerName ? escapeHtml(h.partnerName) : 'Escolher jogador...'}</option>
                   ${otherPlayers.map(p => `<option value="${p.id}" ${h.partnerId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
                 </select>
               </div>
             ` : ''}
+            ${isX1Shot ? renderX1GameControls(h) : ''}
             ${isX1Shot && !isGuestMode ? `
               <div class="pt-1.5 border-t border-zinc-900 flex flex-wrap items-center gap-2 text-[11px]">
                 <label class="text-zinc-400" for="x1Loser-${h.id}">Perdedor do x1:</label>
-                <select id="x1Loser-${h.id}" onchange="setX1Loser('${h.id}', this.value)" ${state.eventEnded ? 'disabled' : ''}
+                <select id="x1Loser-${h.id}" onchange="setX1Loser('${h.id}', this.value)" ${!h.partnerId || state.eventEnded ? 'disabled' : ''}
                         class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-zinc-200">
                   <option value="">Escolher jogador...</option>
-                  ${state.players.map(p => `<option value="${p.id}" ${h.shotLoserId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                  ${x1Players.map(p => `<option value="${p.id}" ${h.shotLoserId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
                 </select>
-                <button onclick="registerX1Loss('${h.id}')" ${!h.shotLoserId || state.eventEnded ? 'disabled' : ''}
+                <button onclick="registerX1Loss('${h.id}')" ${!h.partnerId || !h.shotLoserId || state.eventEnded ? 'disabled' : ''}
                         class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-500/40 disabled:opacity-40">
                   ${h.shotRecords?.length ? 'Atualizar shot do perdedor' : 'Registrar shot do perdedor'}
                 </button>
@@ -2609,6 +3124,92 @@
       return `${firebaseConfig.dbUrl}/rooms/${encodeURIComponent(firebaseConfig.room)}.json`;
     }
 
+    function guestActionEndpointUrl(actionId = '') {
+      const base = `${firebaseConfig.dbUrl}/rooms/${encodeURIComponent(firebaseConfig.room)}/guestActions`;
+      return actionId ? `${base}/${encodeURIComponent(actionId)}.json` : `${base}.json`;
+    }
+
+    function setGuestSyncStatus(message, isError = false) {
+      const status = document.getElementById('guestSyncStatus');
+      if (!status) return;
+      status.textContent = message;
+      status.classList.toggle('text-rose-400', isError);
+      status.classList.toggle('text-sky-300', !isError);
+    }
+
+    function guestPendingActionsStorageKey() {
+      return `tga-pending-actions:${encodeURIComponent(firebaseConfig.dbUrl)}:${encodeURIComponent(firebaseConfig.room)}:${encodeURIComponent(guestPlayerId || '')}`;
+    }
+
+    async function sendPendingGuestActionsNow() {
+      if (!isGuestMode || !firebaseConfig.dbUrl || !guestPlayerId) return false;
+      const storageKey = guestPendingActionsStorageKey();
+      let pending;
+      try {
+        pending = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (!Array.isArray(pending)) throw new Error('A fila local de ações não é válida.');
+      } catch (error) {
+        console.error('Falha ao ler ações pendentes do convidado:', error);
+        setGuestSyncStatus('Não foi possível ler a fila local de ações pendentes.', true);
+        return false;
+      }
+
+      while (pending.length) {
+        try {
+          const response = await fetch(guestActionEndpointUrl(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(pending[0])
+          });
+          if (!response.ok) throw new Error(`Firebase recusou a ação do convidado (HTTP ${response.status})`);
+          pending.shift();
+          localStorage.setItem(storageKey, JSON.stringify(pending));
+          setGuestSyncStatus('Ação enviada; aguardando sincronização da sala.');
+        } catch (error) {
+          console.error('Falha ao enviar ação do convidado:', error);
+          setGuestSyncStatus(`Não foi possível compartilhar: ${error.message || 'falha de conexão'}`, true);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function flushPendingGuestActions() {
+      if (!isGuestMode || !firebaseConfig.dbUrl || !guestPlayerId) return Promise.resolve(false);
+      firebaseConfig.guestActionQueue = firebaseConfig.guestActionQueue.then(sendPendingGuestActionsNow);
+      return firebaseConfig.guestActionQueue;
+    }
+
+    function submitGuestAction(action) {
+      if (!isGuestMode) return Promise.resolve(false);
+      if (!firebaseConfig.dbUrl || !guestPlayerId) {
+        setGuestSyncStatus('Selecione seu jogador e conecte-se à sala para compartilhar esta ação.', true);
+        return Promise.resolve(false);
+      }
+
+      const payload = {
+        ...action,
+        playerId: guestPlayerId,
+        sentAt: Date.now(),
+        clientActionId: `guest_${Date.now()}_${Math.random().toString(36).slice(2, 8) || '0'}`
+      };
+      firebaseConfig.guestActionQueue = firebaseConfig.guestActionQueue.then(async () => {
+        const storageKey = guestPendingActionsStorageKey();
+        try {
+          const pending = JSON.parse(localStorage.getItem(storageKey) || '[]');
+          if (!Array.isArray(pending)) throw new Error('A fila local de ações não é válida.');
+          pending.push(payload);
+          localStorage.setItem(storageKey, JSON.stringify(pending));
+        } catch (error) {
+          console.error('Falha ao guardar ação pendente do convidado:', error);
+          setGuestSyncStatus('Não foi possível guardar a ação para sincronização.', true);
+          return false;
+        }
+        return sendPendingGuestActionsNow();
+      });
+      return firebaseConfig.guestActionQueue;
+    }
+
     function setSyncStatus(message, isError = false) {
       const status = document.getElementById('syncStatusText');
       if (status) {
@@ -2618,7 +3219,7 @@
     }
 
     async function pushStateToFirebase() {
-      if (!firebaseConfig.dbUrl) return;
+      if (!firebaseConfig.dbUrl) return false;
       try {
         const payload = {
           updatedAt: Date.now(),
@@ -2631,30 +3232,228 @@
           penalties: state.penalties,
           wheelSlices: state.wheelSlices,
           history: state.history,
-          lastSpinEvent: state.lastSpinEvent
+          lastSpinEvent: state.lastSpinEvent,
+          processedGuestActions: state.processedGuestActions.slice(-500)
         };
         const response = await fetch(roomEndpointUrl(), {
-          method: 'PUT',
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         if (!response.ok) throw new Error(`Firebase recusou o envio (HTTP ${response.status})`);
         setSyncStatus(`Conectado à sala "${firebaseConfig.room}".`);
+        return true;
       } catch (error) {
         console.error('Falha ao enviar estado para o Firebase:', error);
         setSyncStatus(`Erro ao enviar: ${error.message || 'falha de conexão'}`, true);
+        return false;
+      }
+    }
+
+    function importGuestSpin(request) {
+      const submitted = request.event;
+      if (!submitted || typeof submitted.id !== 'string' ||
+          !/^spin_\d+_[a-z0-9]+$/i.test(submitted.id) ||
+          state.history.some(event => event.id === submitted.id)) {
+        return 'rejected';
+      }
+
+      const player = state.players.find(item => item.id === request.playerId);
+      const slice = state.wheelSlices.find(item =>
+        item.label === submitted.label && item.rarity === submitted.rarity);
+      const audit = computeSpinAudit();
+      const playerAudit = audit.list.find(item => item.player.id === request.playerId);
+      if (!player || submitted.victimId !== player.id || !slice || !playerAudit || playerAudit.pendingSpins <= 0) {
+        return 'rejected';
+      }
+
+      const behavior = classifyPenaltyBehavior(slice.label);
+      const grantsShield = slice.label.toLowerCase().includes('escudo anti-shot');
+      const event = {
+        id: submitted.id,
+        victimId: player.id,
+        victim: player.name,
+        partnerId: null,
+        partnerName: null,
+        label: slice.label,
+        rarity: slice.rarity,
+        time: typeof submitted.time === 'string' && /^\d{2}:\d{2}:\d{2}$/.test(submitted.time)
+          ? submitted.time
+          : new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        isBonusSpin: behavior.grantsExtraSpin,
+        isDuo: behavior.isDuo,
+        isTargeted: behavior.isTargeted,
+        grantsExtraSpin: behavior.grantsExtraSpin,
+        completed: behavior.isAutoDone,
+        autoCompleted: behavior.isAutoDone,
+        grantedShield: grantsShield,
+        shieldBlockedPlayers: [],
+        shotLoserId: null,
+        shotRecords: []
+      };
+
+      player.rouletteSpins = (Number(player.rouletteSpins) || 0) + 1;
+      if (grantsShield) {
+        player.shields = (Number(player.shields) || 0) + 1;
+      } else {
+        syncShotShields(event);
+      }
+      state.history.unshift(event);
+      state.history = state.history.slice(0, 120);
+      state.lastSpinEvent = event;
+      return 'accepted';
+    }
+
+    function applyGuestActionRequest(request) {
+      if (!request || typeof request !== 'object' || typeof request.playerId !== 'string') return 'rejected';
+      if (request.action === 'spin') return importGuestSpin(request);
+
+      const event = state.history.find(item => item.id === request.eventId);
+      if (!event) return 'deferred';
+      if (![event.victimId, event.partnerId].includes(request.playerId) ||
+          !(event.label || '').toLowerCase().includes('x1')) return 'rejected';
+
+      switch (request.action) {
+        case 'x1-partner': {
+          const partner = state.players.find(player => player.id === request.partnerId);
+          if (request.playerId !== event.victimId || !partner || partner.id === event.victimId ||
+              event.completed || state.eventEnded) return 'rejected';
+          setSpinPartner(event.id, partner.id);
+          return 'accepted';
+        }
+        case 'x1-start':
+          if (!['rps', 'tictactoe', 'dice', 'blackjack'].includes(request.gameType) ||
+              !event.partnerId || event.completed || state.eventEnded) return 'rejected';
+          startX1Game(event.id, request.gameType);
+          return event.x1Game ? 'accepted' : 'rejected';
+        case 'x1-rps-choice':
+          if (!['rock', 'paper', 'scissors'].includes(request.choiceId) ||
+              event.x1Game?.type !== 'rps' || event.x1Game.status !== 'playing' ||
+              request.playerId !== (event.x1Game.stage === 'second' ? event.partnerId : event.victimId)) return 'rejected';
+          playX1RpsChoice(event.id, request.choiceId);
+          return 'accepted';
+        case 'x1-dice-roll':
+          if (event.x1Game?.type !== 'dice' || event.x1Game.status !== 'playing' ||
+              request.playerId !== (event.x1Game.stage === 'second' ? event.partnerId : event.victimId)) return 'rejected';
+          rollX1Die(event.id);
+          return 'accepted';
+        case 'x1-ttt-move':
+          if (!Number.isInteger(request.cellIndex) || event.x1Game?.type !== 'tictactoe' ||
+              event.x1Game.status !== 'playing' || event.x1Game.board[request.cellIndex] ||
+              request.playerId !== event.x1Game.turnId) return 'rejected';
+          playX1TicTacToeMove(event.id, request.cellIndex);
+          return 'accepted';
+        case 'x1-blackjack-hit':
+          if (event.x1Game?.type !== 'blackjack' || event.x1Game.status !== 'playing' ||
+              request.playerId !== event.x1Game.turnId) return 'rejected';
+          hitX1Blackjack(event.id);
+          return 'accepted';
+        case 'x1-blackjack-stand':
+          if (event.x1Game?.type !== 'blackjack' || event.x1Game.status !== 'playing' ||
+              request.playerId !== event.x1Game.turnId) return 'rejected';
+          standX1Blackjack(event.id);
+          return 'accepted';
+        case 'x1-restart':
+          if (event.x1Game?.status !== 'draw') return 'rejected';
+          if (event.x1Game.type === 'tictactoe') restartX1TicTacToe(event.id);
+          else if (event.x1Game.type === 'blackjack') restartX1Blackjack(event.id);
+          else return 'rejected';
+          return 'accepted';
+        case 'x1-register-loss':
+          if (!event.x1Game || event.x1Game.status !== 'finished' || !event.shotLoserId) return 'rejected';
+          registerX1Loss(event.id);
+          return event.completed ? 'accepted' : 'rejected';
+        default:
+          return 'rejected';
+      }
+    }
+
+    async function pullGuestActionsFromFirebase() {
+      if (isGuestMode || !firebaseConfig.dbUrl || firebaseConfig.processingGuestActions) return;
+      try {
+        const response = await fetch(guestActionEndpointUrl());
+        if (!response.ok) throw new Error(`Firebase recusou a leitura das ações (HTTP ${response.status})`);
+        const requests = await response.json();
+        if (!requests || typeof requests !== 'object') return;
+
+        firebaseConfig.processingGuestActions = true;
+        const processed = new Set(state.processedGuestActions || []);
+        const acknowledgedIds = [];
+        const previousSpinEventId = state.lastSpinEvent?.id;
+        let changed = false;
+
+        for (const [requestId, request] of Object.entries(requests).sort(([a], [b]) => a.localeCompare(b))) {
+          const clientActionId = typeof request?.clientActionId === 'string' ? request.clientActionId : '';
+          if (processed.has(requestId) || (clientActionId && processed.has(clientActionId))) {
+            processed.add(requestId);
+            acknowledgedIds.push(requestId);
+            continue;
+          }
+          const result = applyGuestActionRequest(request);
+          if (result === 'deferred') continue;
+          processed.add(requestId);
+          if (clientActionId) processed.add(clientActionId);
+          acknowledgedIds.push(requestId);
+          if (result === 'accepted') {
+            changed = true;
+          } else {
+            console.warn(`Ação de convidado rejeitada (${requestId}).`);
+          }
+        }
+
+        if (acknowledgedIds.length) {
+          state.processedGuestActions = Array.from(processed).slice(-500);
+          saveState(false);
+          if (changed) {
+            updateSpinResultUI(state.lastSpinEvent);
+            renderPlayersList();
+            renderSpinAuditPanel();
+            renderShotCounters();
+            renderPenaltyHistory();
+            updatePendingSpinsBadge();
+            if (state.lastSpinEvent && state.lastSpinEvent.id !== previousSpinEventId) {
+              showLiveBanner(state.lastSpinEvent);
+              playSpinSound(state.lastSpinEvent.rarity === 'especial_boa' || state.lastSpinEvent.rarity === 'especial_ruim');
+            }
+          }
+          const published = await pushStateToFirebase();
+          if (!published) return;
+
+          for (const requestId of acknowledgedIds) {
+            const deleteResponse = await fetch(guestActionEndpointUrl(requestId), { method: 'DELETE' });
+            if (!deleteResponse.ok) {
+              throw new Error(`Firebase recusou a confirmação da ação ${requestId} (HTTP ${deleteResponse.status})`);
+            }
+          }
+          setGuestSyncStatus('Ações dos convidados sincronizadas.');
+        }
+      } catch (error) {
+        console.error('Falha ao receber ações dos convidados:', error);
+        setSyncStatus(`Erro ao sincronizar ações de convidados: ${error.message || 'falha de conexão'}`, true);
+        setGuestSyncStatus(`Erro nas ações dos convidados: ${error.message || 'falha de conexão'}`, true);
+      } finally {
+        firebaseConfig.processingGuestActions = false;
       }
     }
 
     async function pullStateFromFirebase() {
       if (!firebaseConfig.dbUrl) return;
       try {
+        if (isGuestMode) flushPendingGuestActions();
         const res = await fetch(roomEndpointUrl());
         if (!res.ok) throw new Error(`Firebase recusou a leitura (HTTP ${res.status})`);
         const remote = await res.json();
-        if (!remote || !remote.updatedAt) return;
+        if (!remote || !remote.updatedAt) {
+          if (!isGuestMode) {
+            setGuestSyncStatus(`A sala "${firebaseConfig.room}" ainda não foi publicada.`);
+          }
+          return;
+        }
         const key = String(remote.updatedAt);
-        if (key === firebaseConfig.lastSyncKey) return;
+        if (key === firebaseConfig.lastSyncKey) {
+          if (!isGuestMode) await pullGuestActionsFromFirebase();
+          return;
+        }
         firebaseConfig.lastSyncKey = key;
 
         const prevEventId = state.lastSpinEvent?.id;
@@ -2680,8 +3479,12 @@
         }
         if (Array.isArray(remote.history)) state.history = remote.history;
         state.lastSpinEvent = remote.lastSpinEvent || null;
+        if (Array.isArray(remote.processedGuestActions)) {
+          state.processedGuestActions = remote.processedGuestActions.slice(-500);
+        }
 
         setSyncStatus(`Conectado à sala "${firebaseConfig.room}".`);
+        setGuestSyncStatus('Sala sincronizada.');
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         updateLockUI();
         renderPlayersList();
@@ -2698,6 +3501,7 @@
           showLiveBanner(state.lastSpinEvent);
           playSpinSound(state.lastSpinEvent.rarity === 'especial_boa' || state.lastSpinEvent.rarity === 'especial_ruim');
         }
+        if (!isGuestMode) await pullGuestActionsFromFirebase();
       } catch (error) {
         console.error('Falha ao sincronizar estado com o Firebase:', error);
         setSyncStatus(`Erro ao sincronizar: ${error.message || 'falha de conexão'}`, true);
@@ -2717,9 +3521,15 @@
       if (!dbUrl) return;
       firebaseConfig.dbUrl = dbUrl;
       firebaseConfig.room = room;
-      await pushStateToFirebase();
+      const settingsPersisted = persistFirebaseSettings();
+      const published = await pushStateToFirebase();
+      if (!published) return;
       startFirebasePolling();
-      document.getElementById('syncStatusText').textContent = `Sala "${room}" publicada com sucesso!`;
+      document.getElementById('guestSyncStatus')?.classList.remove('hidden');
+      setGuestSyncStatus(`Sala "${room}" conectada; recebendo ações dos convidados.`);
+      document.getElementById('syncStatusText').textContent = settingsPersisted
+        ? `Sala "${room}" publicada com sucesso!`
+        : `Sala "${room}" conectada, mas a configuração não pôde ser salva neste navegador.`;
     }
 
     function copyGuestInviteLink() {
@@ -2736,6 +3546,7 @@
       if (isGuestMode) return;
       if (firebaseConfig.pollTimer) clearInterval(firebaseConfig.pollTimer);
       firebaseConfig.dbUrl = '';
+      document.getElementById('guestSyncStatus')?.classList.add('hidden');
       document.getElementById('syncStatusText').textContent = 'Desconectado da sala online.';
     }
 
