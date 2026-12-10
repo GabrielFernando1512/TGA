@@ -3317,35 +3317,39 @@
         state.locked = Boolean(remote.locked || state.eventEnded);
         if (Array.isArray(remote.players) && remote.players.length) state.players = remote.players.map(normalizePlayer);
         if (Array.isArray(remote.categories) && remote.categories.length) state.categories = remote.categories;
-        if (remote.picks && typeof remote.picks === 'object') state.picks = remote.picks;
-        if (remote.winners && typeof remote.winners === 'object') state.winners = remote.winners;
-        if (Array.isArray(remote.penalties) && remote.penalties.length) {
+        state.picks = remote.picks && typeof remote.picks === 'object' && !Array.isArray(remote.picks)
+          ? remote.picks
+          : {};
+        state.winners = remote.winners && typeof remote.winners === 'object' && !Array.isArray(remote.winners)
+          ? remote.winners
+          : {};
+        if (Array.isArray(remote.penalties)) {
           const removedPenalties = containsRemovedPenalties(remote.penalties, remote.wheelSlices);
           state.penalties = sanitizePenalties(remote.penalties);
           if (removedPenalties) {
             state.wheelSlices = buildScatteredSlices(state.penalties);
-          } else if (Array.isArray(remote.wheelSlices) && remote.wheelSlices.length) {
+          }
+        }
+        if (Array.isArray(remote.wheelSlices)) {
+          const removedPenalties = containsRemovedPenalties([], remote.wheelSlices);
+          if (removedPenalties) {
+            state.wheelSlices = buildScatteredSlices(state.penalties);
+          } else {
             state.wheelSlices = sanitizeWheelSlices(remote.wheelSlices);
           }
-        } else if (Array.isArray(remote.wheelSlices) && remote.wheelSlices.length) {
-          const removedPenalties = containsRemovedPenalties([], remote.wheelSlices);
-          state.wheelSlices = removedPenalties
-            ? buildScatteredSlices(state.penalties)
-            : sanitizeWheelSlices(remote.wheelSlices);
+        } else {
+          state.wheelSlices = buildScatteredSlices(state.penalties);
         }
-        if (Array.isArray(remote.history)) {
-          state.history = remote.history;
-        } else if (Number(remote.historyClearedAt) > 0) {
-          state.history = [];
-        }
+        if (!state.wheelSlices.length) state.wheelSlices = buildScatteredSlices(state.penalties);
+        state.history = Array.isArray(remote.history) ? remote.history : [];
         state.historyClearedAt = Math.max(
           Number(state.historyClearedAt) || 0,
           Number(remote.historyClearedAt) || 0
         );
         state.lastSpinEvent = remote.lastSpinEvent || null;
-        if (Array.isArray(remote.processedGuestActions)) {
-          state.processedGuestActions = remote.processedGuestActions.slice(-500);
-        }
+        state.processedGuestActions = Array.isArray(remote.processedGuestActions)
+          ? remote.processedGuestActions.slice(-500)
+          : [];
 
         setSyncStatus(`Conectado à sala "${firebaseConfig.room}".`);
         setGuestSyncStatus('Sala sincronizada.');
