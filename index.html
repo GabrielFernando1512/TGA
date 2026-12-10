@@ -11,11 +11,84 @@
     body {
       font-family: 'Inter', sans-serif;
       background-color: #09090b;
+      background-image: linear-gradient(135deg, rgba(24, 24, 27, 0.36), transparent 48%);
       color: #f4f4f5;
+      isolation: isolate;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(245, 158, 11, 0.09), transparent 34rem),
+        radial-gradient(ellipse at 92% 18%, rgba(120, 53, 15, 0.12), transparent 30rem);
     }
 
     h1, h2, h3, .font-display {
       font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .site-header {
+      background: rgba(9, 9, 11, 0.88);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .brand-edition {
+      color: #fbbf24;
+    }
+
+    .site-title {
+      position: relative;
+      width: fit-content;
+      max-width: 100%;
+      padding-bottom: 0.35rem;
+      text-shadow: 0 0 28px rgba(245, 158, 11, 0.14);
+    }
+
+    .site-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 68%;
+      height: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #fbbf24, rgba(245, 158, 11, 0.08));
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.32);
+      animation: titleAccent 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleAccent {
+      from { width: 58%; opacity: 0.62; }
+      to { width: 82%; opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .site-title::after {
+        animation: none;
+      }
+    }
+
+    .site-actions > button,
+    .site-actions > a {
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .site-actions > button:hover,
+    .site-actions > a:hover {
+      transform: translateY(-1px);
+    }
+
+    .site-nav {
+      scrollbar-width: thin;
+    }
+
+    .site-nav .tab-btn {
+      transition: color 160ms ease, border-color 160ms ease;
     }
 
     .gold-glow {
@@ -55,16 +128,13 @@
   </div>
 
   <!-- Cabeçalho -->
-  <header class="border-b border-zinc-800/90 bg-zinc-950/90 backdrop-blur sticky top-0 z-30">
+  <header class="site-header border-b border-zinc-800/90 backdrop-blur-xl sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-zinc-950 flex items-center justify-center font-display font-bold text-lg shadow-lg">
-          TGA
-        </div>
+      <div class="flex min-w-0 items-center">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">
-              THE GAME AWARDS 2026: CHARNECA EDITION
+            <h1 class="site-title font-display font-bold text-2xl sm:text-[1.6rem] tracking-tight text-white">
+              The Game Awards 2026 <span class="brand-edition">- Charneca Edition</span>
             </h1>
             <span id="lockStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
               Palpites Abertos
@@ -79,14 +149,14 @@
         </div>
       </div>
 
-      <!-- Timer + Ações -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Contagem Regressiva + Ações -->
+      <div class="site-actions flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs">
           <span class="text-zinc-400">10 Dez · 21h30</span>
           <span id="countdownDisplay" class="font-mono font-bold text-amber-400">--d --h --m --s</span>
         </div>
 
-        <button onclick="openSyncModal()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200 transition">
+        <button onclick="openSyncModal()" class="host-only px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200 transition">
           Sala Online
         </button>
 
@@ -95,11 +165,11 @@
           Live Oficial
         </a>
 
-        <button onclick="openImportPicksModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">
+        <button onclick="openImportPicksModal()" class="host-only px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">
           Importar Palpites (CSV)
         </button>
 
-        <button onclick="openJsonModal()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200 transition">
+        <button onclick="openJsonModal()" class="host-only px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200 transition">
           Backup / JSON
         </button>
 
@@ -110,8 +180,8 @@
     </div>
 
     <!-- Navegação por Abas -->
-    <div class="max-w-7xl mx-auto px-4 border-t border-zinc-900 flex gap-1 overflow-x-auto scrollbar-thin">
-      <button data-tab="picks" onclick="switchTab('picks')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-amber-400 whitespace-nowrap">
+    <div class="site-nav max-w-7xl mx-auto px-4 border-t border-zinc-900 flex gap-1 overflow-x-auto scrollbar-thin">
+      <button data-tab="picks" onclick="switchTab('picks')" class="tab-btn host-only px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-amber-400 whitespace-nowrap">
         1. Jogadores & Palpites
       </button>
       <button data-tab="live" onclick="switchTab('live')" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap">
@@ -130,7 +200,7 @@
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
     <!-- ABA 1: JOGADORES & PALPITES -->
-    <section id="tab-picks" class="tab-panel space-y-6">
+    <section id="tab-picks" class="tab-panel host-only space-y-6">
       <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -182,6 +252,16 @@
 
     <!-- ABA 2: PLACAR & GABARITO AO VIVO -->
     <section id="tab-live" class="tab-panel hidden space-y-6">
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-lg text-white">Encerramento do evento</h2>
+          <p class="text-xs text-zinc-400">Finalize o placar e revele o pódio e as honras da noite.</p>
+        </div>
+        <button id="finishEventBtn" onclick="finishEvent()" class="host-only px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+          Encerrar evento e exibir pódio
+        </button>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-1 bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
@@ -200,6 +280,14 @@
           </div>
           <div id="winnersManagerList" class="space-y-3 max-h-[70vh] overflow-y-auto scrollbar-thin pr-1"></div>
         </div>
+      </div>
+
+      <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="font-display font-bold text-lg text-white">Contador de shots</h2>
+          <p class="text-xs text-zinc-400">Shots são somados quando o host confirma a prenda. Ajuste manualmente resultados sem alvo automático, como votação ou zica.</p>
+        </div>
+        <div id="shotCounterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
     </section>
 
@@ -284,7 +372,7 @@
           <div id="rarityLegend" class="w-full grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
         </div>
 
-        <!-- Coluna Direita: Cronômetros Ativos + Histórico com Confirmação e Duplas + Cadastro -->
+        <!-- Coluna Direita: Histórico com Confirmação e Duplas + Cadastro -->
         <div class="lg:col-span-5 space-y-6">
           <!-- Histórico de Punições (Com Confirmação do Host & Escolha de Dupla/Alvo) -->
           <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
@@ -293,24 +381,21 @@
                 <h3 class="font-display font-bold text-base text-white">Histórico & Cumprimento de Prendas</h3>
                 <p class="text-[11px] text-zinc-400">Duplas/alvos e botão do host para validar o que foi pago na call.</p>
               </div>
-              <button onclick="clearPenaltyHistory()" class="host-only text-xs text-zinc-400 hover:text-rose-400 shrink-0">Limpar</button>
+              <button onclick="clearPenaltyHistory()" ${state.eventEnded ? 'disabled' : ''} class="host-only text-xs text-zinc-400 hover:text-rose-400 shrink-0 disabled:opacity-40">Limpar</button>
             </div>
             <div id="penaltyHistoryList" class="max-h-[430px] overflow-y-auto scrollbar-thin space-y-2.5 text-xs"></div>
           </div>
 
-          <!-- Cronômetros Ativos -->
-          <div class="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
-            <h3 class="font-display font-bold text-base text-white">Cronômetros de Prendas Ativos</h3>
-            <div id="activeTimersList" class="space-y-2.5">
-              <p class="text-xs text-zinc-500">Nenhuma prenda cronometrada rodando no momento.</p>
-            </div>
-          </div>
-
           <!-- Cadastro de Prendas (Host) -->
           <div class="host-only bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
-            <h3 class="font-display font-bold text-base text-white">Adicionar Prenda na Roleta</h3>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-base text-white">Adicionar Prenda na Roleta</h3>
+              <button id="resetDefaultPenaltiesBtn" onclick="resetPenaltyItems()" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 text-zinc-200 text-xs font-semibold transition">
+                Restaurar prendas padrão
+              </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="newPenaltyLabel" type="text" placeholder="Ex: 1 shot ou mute (3 min)"
+              <input id="newPenaltyLabel" type="text" placeholder="Ex: escolher alguém pra tomar um shot"
                      class="sm:col-span-2 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-500" />
               <input id="newPenaltyWeight" type="number" min="1" max="50" value="3" placeholder="Peso"
                      class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
@@ -487,6 +572,40 @@
     </div>
   </div>
 
+  <div id="finalPodiumOverlay" class="hidden fixed inset-0 z-[80] overflow-y-auto bg-zinc-950/95 backdrop-blur-xl">
+    <div class="min-h-full max-w-6xl mx-auto px-4 py-6 sm:py-10 flex flex-col gap-8">
+      <header class="flex items-start justify-between gap-4 border-b border-zinc-800 pb-5">
+        <div>
+          <p class="text-xs uppercase tracking-[0.3em] text-amber-400 font-bold">Evento encerrado</p>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold text-white mt-2">Pódio da noite</h1>
+          <p class="text-sm text-zinc-400 mt-2">The Game Awards 2026 · Charneca Edition</p>
+        </div>
+        <button onclick="closeFinalPodium()" class="shrink-0 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold text-zinc-200">
+          Voltar ao app
+        </button>
+      </header>
+
+      <section>
+        <div id="finalPodiumPlaces" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end"></div>
+      </section>
+
+      <section>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-white mb-4">Honras ao mérito</h2>
+        <div id="finalHonors" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section class="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-white">Shots por participante</h2>
+            <p class="text-xs text-zinc-400 mt-1">Contagem final registrada durante o evento.</p>
+          </div>
+        </div>
+        <div id="finalShotCounts" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </section>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'tga_2026_charneca_state_v2';
     const EVENT_TIMESTAMP = new Date('2026-12-10T21:30:00-03:00').getTime();
@@ -547,16 +666,36 @@
       { id: 'p12', label: 'passar a vez', weight: 3, rarity: 'especial_boa' },
       { id: 'p13', label: 'escudo anti-shot', weight: 2, rarity: 'especial_boa' },
       { id: 'p14', label: 'girar para alguém', weight: 3, rarity: 'especial_boa' },
-      { id: 'p15', label: 'proibir palavra temática (5 min)', weight: 3, rarity: 'especial_ruim' },
-      { id: 'p16', label: 'gatilho de trailer (10 min)', weight: 3, rarity: 'especial_ruim' },
       { id: 'p17', label: 'todos bebem um shot', weight: 3, rarity: 'especial_ruim' },
       { id: 'p18', label: 'shot + roleta de novo', weight: 3, rarity: 'especial_ruim' }
     ];
 
+    function isTimedPenalty(label) {
+      return /\b(?:cron[oô]metro|timer|temporizador)\b|\d+\s*(?:min(?:uto)?s?|seg(?:undo)?s?)\b/i.test(label || '');
+    }
+
+    function sanitizePenalties(penalties) {
+      const activePenalties = (Array.isArray(penalties) ? penalties : []).filter(item => !isTimedPenalty(item.label));
+      return activePenalties.length ? activePenalties : structuredClone(DEFAULT_PENALTIES);
+    }
+
+    function normalizePlayer(player) {
+      const shotsDrunk = Number(player.shotsDrunk);
+      return {
+        ...player,
+        shields: Math.max(0, Math.floor(Number(player.shields) || 0)),
+        shotsDrunk: Number.isFinite(shotsDrunk) ? Math.max(0, shotsDrunk) : 0,
+        rouletteSpins: Math.max(0, Math.floor(Number(player.rouletteSpins) || 0))
+      };
+    }
+
     function createInitialState() {
       const players = ['Tchê', 'Milhouse', 'Gususu', 'Pedrão', 'Mineirão top acertador', 'Mysa', 'Tegaaaaass', 'Caioba'].map((name, idx) => ({
         id: 'player_' + (idx + 1),
-        name
+        name,
+        shields: 0,
+        shotsDrunk: 0,
+        rouletteSpins: 0
       }));
 
       const picks = {};
@@ -564,6 +703,7 @@
 
       return {
         locked: false,
+        eventEnded: false,
         activeTab: 'picks',
         selectedPlayerId: players[0].id,
         players,
@@ -573,13 +713,13 @@
         penalties: structuredClone(DEFAULT_PENALTIES),
         wheelSlices: [],
         history: [],
-        timers: [],
         lastSpinEvent: null
       };
     }
 
     let state = loadState();
     let isGuestMode = false;
+    let podiumDismissed = false;
     let firebaseConfig = { dbUrl: '', room: 'charneca2026', pollTimer: null, lastSyncKey: '' };
     let isSpinning = false;
     let currentAngle = 0;
@@ -594,18 +734,23 @@
         }
         const parsed = JSON.parse(raw);
         const init = createInitialState();
+        const savedPenalties = Array.isArray(parsed.penalties) ? parsed.penalties : init.penalties;
+        const removedTimedPenalties = savedPenalties.some(item => isTimedPenalty(item.label)) ||
+          (Array.isArray(parsed.wheelSlices) && parsed.wheelSlices.some(slice => isTimedPenalty(slice.label)));
         const merged = {
           ...init,
           ...parsed,
+          locked: Boolean(parsed.locked || parsed.eventEnded),
+          eventEnded: Boolean(parsed.eventEnded),
           categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : init.categories,
-          players: Array.isArray(parsed.players) && parsed.players.length ? parsed.players : init.players,
+          players: (Array.isArray(parsed.players) && parsed.players.length ? parsed.players : init.players).map(normalizePlayer),
           picks: parsed.picks && typeof parsed.picks === 'object' ? parsed.picks : {},
           winners: parsed.winners && typeof parsed.winners === 'object' ? parsed.winners : {},
-          penalties: Array.isArray(parsed.penalties) && parsed.penalties.length ? parsed.penalties : init.penalties,
-          history: Array.isArray(parsed.history) ? parsed.history : [],
-          timers: Array.isArray(parsed.timers) ? parsed.timers : []
+          penalties: sanitizePenalties(savedPenalties),
+          history: Array.isArray(parsed.history) ? parsed.history : []
         };
-        if (!Array.isArray(merged.wheelSlices) || !merged.wheelSlices.length) {
+        delete merged.timers;
+        if (removedTimedPenalties || !Array.isArray(merged.wheelSlices) || !merged.wheelSlices.length) {
           merged.wheelSlices = buildScatteredSlices(merged.penalties);
         }
         return merged;
@@ -653,6 +798,100 @@
         lower.includes('zicar jogador');
 
       return { isAutoDone, grantsExtraSpin, isDuo, isTargeted };
+    }
+
+    function getShotRecipientIds(event) {
+      const lower = (event.label || '').toLowerCase();
+      if ((!lower.includes('shot') && !lower.includes('ambos bebem')) || lower.includes('escudo anti-shot')) return [];
+      if (lower.includes('x1')) return event.shotLoserId ? [event.shotLoserId] : [];
+      if (lower.includes('todos bebem')) return state.players.map(player => player.id);
+      if (lower.includes('escolher alguém')) return event.partnerId ? [event.partnerId] : [];
+      if (lower.includes('ambos bebem')) {
+        return event.partnerId ? [event.victimId, event.partnerId].filter(Boolean) : [];
+      }
+      return event.victimId ? [event.victimId] : [];
+    }
+
+    function getShotsPerRecipient(label) {
+      const count = (label || '').match(/\b(\d+)\s*shots?\b/i);
+      return count ? Math.max(1, parseInt(count[1], 10)) : 1;
+    }
+
+    function getShotCountForPenalty(label) {
+      const lower = (label || '').toLowerCase();
+      if (lower.includes('meio shot')) return 0.5;
+      const count = lower.match(/\b(\d+)\s*shots?\b/i);
+      return count ? parseInt(count[1], 10) : 1;
+    }
+
+    function syncEventShotRecords(event) {
+      (event.shotRecords || []).forEach(record => {
+        const player = state.players.find(item => item.id === record.playerId);
+        if (player) player.shotsDrunk = Math.max(0, (Number(player.shotsDrunk) || 0) - record.count);
+      });
+
+      const records = [];
+      if (event.completed) {
+        const shotsPerRecipient = getShotCountForPenalty(event.label);
+        getShotRecipientIds(event).forEach(playerId => {
+          const blocked = (event.shieldBlockedPlayers || [])
+            .filter(item => item.playerId === playerId)
+            .reduce((sum, item) => sum + item.shots, 0);
+          const count = Math.max(0, shotsPerRecipient - blocked);
+          if (count > 0) records.push({ playerId, count });
+        });
+      }
+
+      records.forEach(record => {
+        const player = state.players.find(item => item.id === record.playerId);
+        if (player) player.shotsDrunk = (Number(player.shotsDrunk) || 0) + record.count;
+      });
+      event.shotRecords = records;
+    }
+
+    function syncShotShields(event) {
+      const recipientIds = new Set(getShotRecipientIds(event));
+      const shotsPerRecipient = getShotsPerRecipient(event.label);
+      const previousBlocks = event.shieldBlockedPlayers || [];
+
+      previousBlocks.forEach(block => {
+        if (recipientIds.has(block.playerId)) return;
+        const player = state.players.find(item => item.id === block.playerId);
+        if (player) player.shields = (Number(player.shields) || 0) + block.shots;
+      });
+
+      const blocks = previousBlocks.filter(block => recipientIds.has(block.playerId));
+      recipientIds.forEach(playerId => {
+        const player = state.players.find(item => item.id === playerId);
+        if (!player) return;
+        const block = blocks.find(item => item.playerId === playerId);
+        const alreadyBlocked = block ? block.shots : 0;
+        const available = Math.max(0, Number(player.shields) || 0);
+        const newlyBlocked = Math.min(available, Math.max(0, shotsPerRecipient - alreadyBlocked));
+        if (!newlyBlocked) return;
+        player.shields = available - newlyBlocked;
+        if (block) {
+          block.shots += newlyBlocked;
+        } else {
+          blocks.push({ playerId, playerName: player.name, shots: newlyBlocked });
+        }
+      });
+
+      const totalShots = recipientIds.size * shotsPerRecipient;
+      const totalBlocked = blocks.reduce((sum, block) => sum + block.shots, 0);
+      event.shieldBlockedPlayers = blocks;
+      event.shotsRemaining = Math.max(0, totalShots - totalBlocked);
+
+      if (event.shieldAutoCompleted) {
+        event.completed = false;
+        event.autoCompleted = false;
+        event.shieldAutoCompleted = false;
+      }
+      if (totalShots > 0 && event.shotsRemaining === 0) {
+        event.completed = true;
+        event.autoCompleted = true;
+        event.shieldAutoCompleted = true;
+      }
     }
 
     // --- CÁLCULO DE ROLETADAS (ERRO = 1 ROLETADA BASE) ---
@@ -750,7 +989,7 @@
       const pendingSpins = selectedPlayer ? selectedPlayer.pendingSpins : 0;
       const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
       const isBonusSpin = !isGuestMode && bonusRadio?.checked;
-      const canSpin = !isSpinning && (isBonusSpin || pendingSpins > 0);
+      const canSpin = !state.eventEnded && !isSpinning && (isBonusSpin || pendingSpins > 0);
 
       spinBtn.disabled = !canSpin;
       spinBtn.title = canSpin ? '' : 'Só é possível girar quando o jogador selecionado tiver roletadas pendentes.';
@@ -800,10 +1039,13 @@
 
       gridEl.innerHTML = audit.list.map(item => {
         const hasPending = item.pendingSpins > 0;
+        const shieldCount = Number(item.player.shields) || 0;
         return `
           <div class="rounded-xl border ${hasPending ? 'border-amber-500/50 bg-amber-500/10' : 'border-zinc-800 bg-zinc-950/90'} p-3 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-              <p class="font-bold text-xs text-white truncate">${escapeHtml(item.player.name)}</p>
+              <p class="font-bold text-xs text-white truncate">
+                ${escapeHtml(item.player.name)}${shieldCount > 0 ? ` <span class="text-emerald-300" title="${shieldCount} escudo(s) anti-shot">🛡️${shieldCount > 1 ? ` ×${shieldCount}` : ''}</span>` : ''}
+              </p>
               ${hasPending
                 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">Falta ${item.pendingSpins}</span>`
                 : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">OK</span>`
@@ -894,7 +1136,7 @@
 
     // --- TABS ---
     function switchTab(tab) {
-      if (isGuestMode && tab === 'categories') return;
+      if (isGuestMode && tab !== 'live' && tab !== 'roulette') return;
       state.activeTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab)?.classList.remove('hidden');
@@ -924,7 +1166,7 @@
 
     // --- LOCK ---
     function toggleLockAll() {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       state.locked = !state.locked;
       updateLockUI();
       renderPicksTab();
@@ -934,6 +1176,22 @@
     function updateLockUI() {
       const badge = document.getElementById('lockStatusBadge');
       const btn = document.getElementById('lockToggleBtn');
+      const finishButton = document.getElementById('finishEventBtn');
+      if (finishButton) finishButton.textContent = state.eventEnded ? 'Ver pódio final' : 'Encerrar evento e exibir pódio';
+      if (state.eventEnded) {
+        badge.textContent = 'Evento Encerrado';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        if (btn) {
+          btn.textContent = 'Evento Encerrado';
+          btn.disabled = true;
+          btn.title = 'O evento foi encerrado.';
+        }
+        return;
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.title = '';
+      }
       if (state.locked) {
         badge.textContent = 'Palpites Travados';
         badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
@@ -947,12 +1205,12 @@
 
     // --- PLAYERS & PICKS ---
     function addPlayer() {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const input = document.getElementById('newPlayerInput');
       const name = input.value.trim();
       if (!name) return;
       const id = 'player_' + Date.now();
-      state.players.push({ id, name });
+      state.players.push({ id, name, shields: 0, shotsDrunk: 0, rouletteSpins: 0 });
       state.picks[id] = {};
       state.selectedPlayerId = id;
       input.value = '';
@@ -964,7 +1222,7 @@
     }
 
     function removePlayer(playerId) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       if (state.players.length <= 1) return;
       state.players = state.players.filter(p => p.id !== playerId);
       delete state.picks[playerId];
@@ -994,14 +1252,20 @@
 
     function renderPlayersList() {
       const container = document.getElementById('playersList');
+      if (isGuestMode) {
+        container.innerHTML = '';
+        return;
+      }
       const totalCats = state.categories.length;
       container.innerHTML = state.players.map(p => {
         const active = p.id === state.selectedPlayerId;
         const count = getPlayerPickCount(p.id);
+        const shieldCount = Number(p.shields) || 0;
         return `
           <div class="inline-flex items-center gap-1.5 rounded-xl border ${active ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:border-zinc-700'} px-3 py-1.5 text-xs font-semibold">
             <button onclick="selectPlayer('${p.id}')" class="flex items-center gap-2">
               <span>${escapeHtml(p.name)}</span>
+              ${shieldCount > 0 ? `<span class="text-emerald-300" title="${shieldCount} escudo(s) anti-shot" aria-label="${shieldCount} escudo(s) anti-shot">🛡️${shieldCount > 1 ? ` ×${shieldCount}` : ''}</span>` : ''}
               <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400">${count}/${totalCats}</span>
             </button>
             ${!isGuestMode && state.players.length > 1 ? `<button onclick="removePlayer('${p.id}')" title="Remover" class="text-zinc-500 hover:text-rose-400 ml-1">✕</button>` : ''}
@@ -1011,7 +1275,7 @@
     }
 
     function chooseOption(catId, option) {
-      if (state.locked) {
+      if (isGuestMode || state.locked) {
         alert('Os palpites estão travados!');
         return;
       }
@@ -1032,6 +1296,10 @@
 
     function renderPicksTab() {
       const grid = document.getElementById('picksCategoriesGrid');
+      if (isGuestMode) {
+        grid.innerHTML = '';
+        return;
+      }
       const search = (document.getElementById('searchCategoryInput')?.value || '').trim().toLowerCase();
       const onlyPending = document.getElementById('onlyPendingCheckbox')?.checked || false;
       const pid = state.selectedPlayerId;
@@ -1091,6 +1359,10 @@
 
     function renderComparisonMatrix() {
       const table = document.getElementById('comparisonMatrixTable');
+      if (isGuestMode) {
+        table.innerHTML = '';
+        return;
+      }
       const filter = (document.getElementById('matrixFilterInput')?.value || '').trim().toLowerCase();
 
       const cats = state.categories.filter(c => !filter || c.title.toLowerCase().includes(filter));
@@ -1170,10 +1442,145 @@
           </div>
         </div>
       `).join('');
+      renderShotCounters();
+    }
+
+    function formatShotCount(count) {
+      return String(Number(count) || 0).replace('.', ',');
+    }
+
+    function computeRouletteSpinCounts() {
+      const historyCounts = Object.fromEntries(state.players.map(player => [player.id, 0]));
+      state.history.forEach(event => {
+        const player = state.players.find(item => item.id === event.victimId) ||
+          state.players.find(item => item.name.toLowerCase() === (event.victim || '').toLowerCase());
+        if (player) historyCounts[player.id] += 1;
+      });
+      return Object.fromEntries(state.players.map(player => [
+        player.id,
+        Math.max(Number(player.rouletteSpins) || 0, historyCounts[player.id] || 0)
+      ]));
+    }
+
+    function getAwardLeaders(getValue) {
+      const stats = state.players.map(player => ({ player, value: getValue(player) }));
+      const highest = Math.max(0, ...stats.map(item => item.value));
+      return {
+        value: highest,
+        players: highest > 0 ? stats.filter(item => item.value === highest).map(item => item.player) : []
+      };
+    }
+
+    function renderShotCounters() {
+      const grid = document.getElementById('shotCounterGrid');
+      if (!grid) return;
+      grid.innerHTML = state.players.map(player => `
+        <div class="rounded-xl border border-zinc-800 bg-zinc-950/90 p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-white truncate">${escapeHtml(player.name)}</p>
+            <p class="text-[10px] text-zinc-500">shots consumidos</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <strong class="font-display text-xl text-rose-300 min-w-7 text-center">${formatShotCount(player.shotsDrunk)}</strong>
+            ${!isGuestMode && !state.eventEnded ? `
+              <button onclick="adjustShotCount('${player.id}', -1)" ${Number(player.shotsDrunk) <= 0 ? 'disabled' : ''}
+                      aria-label="Remover um shot de ${escapeHtml(player.name)}"
+                      class="w-7 h-7 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-30">−</button>
+              <button onclick="adjustShotCount('${player.id}', 1)" aria-label="Adicionar um shot para ${escapeHtml(player.name)}"
+                      class="px-2 h-7 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 hover:bg-rose-500/30 text-[10px] font-bold">+1</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function adjustShotCount(playerId, difference) {
+      if (isGuestMode || state.eventEnded) return;
+      const player = state.players.find(item => item.id === playerId);
+      if (!player) return;
+      player.shotsDrunk = Math.max(0, (Number(player.shotsDrunk) || 0) + difference);
+      renderShotCounters();
+      if (!document.getElementById('finalPodiumOverlay').classList.contains('hidden')) renderFinalPodium();
+      saveState(true);
+    }
+
+    function renderFinalPodium() {
+      const ranked = computeScores();
+      const places = [
+        { place: 1, item: ranked[0], order: 'md:order-2 md:pb-8', medal: '🥇', color: 'border-amber-400/60 bg-amber-500/10' },
+        { place: 2, item: ranked[1], order: 'md:order-1', medal: '🥈', color: 'border-zinc-400/40 bg-zinc-900/80' },
+        { place: 3, item: ranked[2], order: 'md:order-3', medal: '🥉', color: 'border-amber-800/60 bg-amber-950/20' }
+      ];
+      document.getElementById('finalPodiumPlaces').innerHTML = places.map(({ place, item, order, medal, color }) => `
+        <article class="${order} ${color} rounded-2xl border p-5 text-center flex flex-col items-center justify-center min-h-[210px] ${place === 1 ? 'md:min-h-[270px] shadow-[0_0_36px_rgba(245,158,11,0.12)]' : ''}">
+          <span class="text-4xl">${item ? medal : '—'}</span>
+          <p class="mt-3 text-xs font-bold tracking-[0.2em] text-zinc-400">${place}º LUGAR</p>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-2">${item ? escapeHtml(item.player.name) : 'Sem participante'}</h2>
+          <p class="mt-2 text-amber-300 font-bold">${item ? `${item.points} pontos` : '—'}</p>
+          ${item ? `<p class="text-xs text-zinc-400">${item.hits} acertos · ${item.misses} erros</p>` : ''}
+        </article>
+      `).join('');
+
+      const spins = computeRouletteSpinCounts();
+      const spinLeaders = getAwardLeaders(player => spins[player.id] || 0);
+      const shotLeaders = getAwardLeaders(player => Number(player.shotsDrunk) || 0);
+      const renderHonor = (medal, title, leaders, unit) => `
+        <article class="rounded-2xl border border-purple-500/30 bg-purple-500/5 p-5 flex items-center gap-4">
+          <span class="text-4xl">${medal}</span>
+          <div class="min-w-0">
+            <p class="text-[11px] uppercase tracking-[0.18em] text-purple-300 font-bold">${title}</p>
+            <p class="font-display text-lg sm:text-xl font-bold text-white mt-1">${leaders.players.length ? leaders.players.map(player => escapeHtml(player.name)).join(' · ') : 'Sem registros'}</p>
+            <p class="text-xs text-zinc-400 mt-1">${leaders.value} ${unit}${leaders.value === 1 ? '' : 's'}</p>
+          </div>
+        </article>
+      `;
+      document.getElementById('finalHonors').innerHTML =
+        renderHonor('🎖️', 'Mais roletas', spinLeaders, 'giro') +
+        renderHonor('🍻', 'Mais shots', shotLeaders, 'shot');
+
+      document.getElementById('finalShotCounts').innerHTML = [...state.players]
+        .sort((a, b) => (Number(b.shotsDrunk) || 0) - (Number(a.shotsDrunk) || 0) || a.name.localeCompare(b.name))
+        .map(player => `
+          <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-3 flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-zinc-200 truncate">${escapeHtml(player.name)}</span>
+            <span class="text-lg font-bold text-rose-300 shrink-0">${formatShotCount(player.shotsDrunk)}</span>
+          </div>
+        `).join('');
+
+      const finishButton = document.getElementById('finishEventBtn');
+      if (finishButton) finishButton.textContent = state.eventEnded ? 'Ver pódio final' : 'Encerrar evento e exibir pódio';
+    }
+
+    function openFinalPodium() {
+      renderFinalPodium();
+      document.getElementById('finalPodiumOverlay').classList.remove('hidden');
+      podiumDismissed = false;
+    }
+
+    function closeFinalPodium() {
+      document.getElementById('finalPodiumOverlay').classList.add('hidden');
+      podiumDismissed = true;
+    }
+
+    function finishEvent() {
+      if (isGuestMode) return;
+      if (state.eventEnded) {
+        openFinalPodium();
+        return;
+      }
+      if (!confirm('Encerrar o evento, travar os palpites e exibir o pódio final?')) return;
+      state.eventEnded = true;
+      state.locked = true;
+      updateLockUI();
+      renderPicksTab();
+      renderLeaderboard();
+      renderWinnersManager();
+      saveState(true);
+      openFinalPodium();
     }
 
     function setOfficialWinner(catId, option) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       if (state.winners[catId] === option) {
         delete state.winners[catId];
       } else {
@@ -1212,7 +1619,7 @@
                 const active = winner === opt;
                 return `
                   <button onclick="setOfficialWinner('${cat.id}', ${JSON.stringify(opt).replace(/"/g, '&quot;')})"
-                          ${isGuestMode ? 'disabled' : ''}
+                          ${isGuestMode || state.eventEnded ? 'disabled' : ''}
                           class="px-2.5 py-1 rounded-lg border text-xs transition ${active ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'}">
                     ${escapeHtml(opt)}
                   </button>
@@ -1234,7 +1641,7 @@
       }).join('');
     }
 
-    // --- ROULETTE (SCATTERED SLICES + TIMERS + DUOS + HOST CONFIRMATION) ---
+    // --- ROULETTE (SCATTERED SLICES + DUOS + HOST CONFIRMATION) ---
     function buildScatteredSlices(penalties) {
       const pool = [];
       penalties.forEach(item => {
@@ -1319,14 +1726,6 @@
       ctx.stroke();
     }
 
-    function parseDurationSeconds(label) {
-      const minMatch = label.match(/(\d+)\s*min/i);
-      if (minMatch) return parseInt(minMatch[1], 10) * 60;
-      const secMatch = label.match(/(\d+)\s*(seg|s)/i);
-      if (secMatch) return parseInt(secMatch[1], 10);
-      return 0;
-    }
-
     function playSpinSound(isSpecial) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1348,7 +1747,7 @@
     }
 
     function spinRoulette() {
-      if (isSpinning) return;
+      if (isSpinning || state.eventEnded) return;
       const slices = state.wheelSlices && state.wheelSlices.length ? state.wheelSlices : buildScatteredSlices(state.penalties);
       if (!slices.length) return;
 
@@ -1369,17 +1768,24 @@
       const spinBtn = document.getElementById('spinBtn');
       if (spinBtn) spinBtn.disabled = true;
 
-      const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+      const spinProfiles = [
+        { minDuration: 2200, maxDuration: 3200, minTurns: 5, maxTurns: 7, easingPower: 2 },
+        { minDuration: 3500, maxDuration: 4900, minTurns: 7, maxTurns: 10, easingPower: 3 },
+        { minDuration: 5200, maxDuration: 7200, minTurns: 9, maxTurns: 13, easingPower: 4 }
+      ];
+      const spinProfile = spinProfiles[Math.floor(Math.random() * spinProfiles.length)];
+      const turns = spinProfile.minTurns + Math.floor(Math.random() * (spinProfile.maxTurns - spinProfile.minTurns + 1));
+      const extraSpins = turns * Math.PI * 2;
       const randomOffset = Math.random() * Math.PI * 2;
       const targetAngle = currentAngle + extraSpins + randomOffset;
-      const duration = 3400;
+      const duration = spinProfile.minDuration + Math.random() * (spinProfile.maxDuration - spinProfile.minDuration);
       const startTime = performance.now();
       const startAngle = currentAngle;
 
       function animate(now) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
+        const eased = 1 - Math.pow(1 - progress, spinProfile.easingPower);
         currentAngle = startAngle + (targetAngle - startAngle) * eased;
         drawRoulette();
 
@@ -1401,9 +1807,10 @@
     }
 
     function finalizeSpinResult(victimPlayer, victimName, wonSlice, isBonusSpin) {
-      const durationSec = parseDurationSeconds(wonSlice.label);
       const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const behavior = classifyPenaltyBehavior(wonSlice.label);
+      const grantsShield = wonSlice.label.toLowerCase().includes('escudo anti-shot');
+      if (victimPlayer) victimPlayer.rouletteSpins = (Number(victimPlayer.rouletteSpins) || 0) + 1;
 
       const event = {
         id: 'spin_' + Date.now(),
@@ -1419,22 +1826,22 @@
         isTargeted: behavior.isTargeted,
         grantsExtraSpin: behavior.grantsExtraSpin,
         completed: behavior.isAutoDone,
-        autoCompleted: behavior.isAutoDone
+        autoCompleted: behavior.isAutoDone,
+        grantedShield: grantsShield,
+        shieldBlockedPlayers: [],
+        shotLoserId: null,
+        shotRecords: []
       };
+
+      if (grantsShield && victimPlayer) {
+        victimPlayer.shields = (Number(victimPlayer.shields) || 0) + 1;
+      } else {
+        syncShotShields(event);
+      }
 
       state.history.unshift(event);
       state.history = state.history.slice(0, 120);
       state.lastSpinEvent = event;
-
-      if (durationSec > 0) {
-        state.timers.unshift({
-          id: 'timer_' + Date.now(),
-          victim: victimName,
-          label: wonSlice.label,
-          remainingSec: durationSec,
-          paused: false
-        });
-      }
 
       // Se a prenda deu giro extra, já deixa o rádio posicionado em "Giro Extra / Bônus" para o próximo giro não descontar erro
       if (behavior.grantsExtraSpin && !isGuestMode) {
@@ -1446,10 +1853,10 @@
       }
 
       updateSpinResultUI(event);
+      renderPlayersList();
       renderSpinAuditPanel();
       updatePendingSpinsBadge();
       renderPenaltyHistory();
-      renderActiveTimers();
       playSpinSound(wonSlice.rarity === 'especial_boa' || wonSlice.rarity === 'especial_ruim');
 
       if (!isGuestMode) {
@@ -1498,27 +1905,86 @@
       if (event.grantsExtraSpin) {
         html += `<p class="text-[11px] text-purple-300 mt-1">Giro extra ativado: o próximo giro está marcado como <strong>Bônus</strong> para não descontar dos erros.</p>`;
       }
+      if (event.grantedShield) {
+        html += `<p class="text-[11px] text-emerald-300 mt-1">🛡️ ${escapeHtml(event.victim)} ganhou um escudo anti-shot.</p>`;
+      }
+      if (event.shieldBlockedPlayers?.length) {
+        const blockedText = event.shieldBlockedPlayers
+          .map(block => `${escapeHtml(block.playerName)}: ${block.shots} shot(s) bloqueado(s)`)
+          .join(' · ');
+        html += `<p class="text-[11px] text-emerald-300 mt-1">🛡️ ${blockedText}.</p>`;
+        if (event.shotsRemaining > 0) {
+          html += `<p class="text-[11px] text-amber-300 mt-1">Ainda restam ${event.shotsRemaining} shot(s) desta prenda.</p>`;
+        }
+      }
 
       box.innerHTML = html;
     }
 
     function setSpinPartner(eventId, partnerId) {
+      if (state.eventEnded) return;
       const ev = state.history.find(h => h.id === eventId);
       if (!ev) return;
+      const previousPartnerId = ev.partnerId;
       const partner = state.players.find(p => p.id === partnerId);
       ev.partnerId = partner ? partner.id : null;
       ev.partnerName = partner ? partner.name : null;
+      if (previousPartnerId !== ev.partnerId) {
+        if ((ev.label || '').toLowerCase().includes('x1')) ev.shotLoserId = null;
+        syncShotShields(ev);
+        syncEventShotRecords(ev);
+      }
 
       if (state.lastSpinEvent && state.lastSpinEvent.id === eventId) {
         state.lastSpinEvent = { ...ev };
+        updateSpinResultUI(state.lastSpinEvent);
+      }
+      renderPlayersList();
+      renderSpinAuditPanel();
+      renderShotCounters();
+      renderPenaltyHistory();
+      saveState(true);
+    }
+
+    function setX1Loser(eventId, playerId) {
+      if (isGuestMode || state.eventEnded) return;
+      const event = state.history.find(item => item.id === eventId);
+      if (!event || !(event.label || '').toLowerCase().includes('x1')) return;
+      const player = state.players.find(item => item.id === playerId);
+      event.shotLoserId = player ? player.id : null;
+      if (state.lastSpinEvent?.id === eventId) {
+        state.lastSpinEvent = { ...event };
         updateSpinResultUI(state.lastSpinEvent);
       }
       renderPenaltyHistory();
       saveState(true);
     }
 
+    function registerX1Loss(eventId) {
+      if (isGuestMode || state.eventEnded) return;
+      const event = state.history.find(item => item.id === eventId);
+      if (!event || !event.shotLoserId) return;
+      event.completed = true;
+      event.autoCompleted = false;
+      syncShotShields(event);
+      if (!event.shieldAutoCompleted) {
+        event.completed = true;
+        event.autoCompleted = false;
+      }
+      syncEventShotRecords(event);
+      if (state.lastSpinEvent?.id === eventId) {
+        state.lastSpinEvent = { ...event };
+        updateSpinResultUI(state.lastSpinEvent);
+      }
+      renderPlayersList();
+      renderSpinAuditPanel();
+      renderShotCounters();
+      renderPenaltyHistory();
+      saveState(true);
+    }
+
     function prepareTargetedSpin(partnerId) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const victimSelect = document.getElementById('victimSelect');
       if (victimSelect) victimSelect.value = partnerId;
       const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
@@ -1526,20 +1992,24 @@
     }
 
     function toggleHistoryCompleted(eventId) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const ev = state.history.find(h => h.id === eventId);
       if (!ev) return;
       ev.completed = !ev.completed;
+      ev.shieldAutoCompleted = false;
+      syncEventShotRecords(ev);
       if (state.lastSpinEvent && state.lastSpinEvent.id === eventId) {
-        state.lastSpinEvent.completed = ev.completed;
+        state.lastSpinEvent = { ...ev };
+        updateSpinResultUI(state.lastSpinEvent);
       }
       renderPenaltyHistory();
       renderSpinAuditPanel();
+      renderShotCounters();
       saveState(true);
     }
 
     function toggleHistoryBonusMode(eventId) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const ev = state.history.find(h => h.id === eventId);
       if (!ev) return;
       ev.isBonusSpin = !ev.isBonusSpin;
@@ -1566,11 +2036,15 @@
     }
 
     function addPenaltyItem() {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const label = document.getElementById('newPenaltyLabel').value.trim();
       const weight = Math.max(1, parseInt(document.getElementById('newPenaltyWeight').value, 10) || 1);
       const rarity = document.getElementById('newPenaltyRarity').value;
       if (!label) return;
+      if (isTimedPenalty(label)) {
+        alert('Prendas com duração ou cronômetro não podem ser adicionadas.');
+        return;
+      }
 
       state.penalties.push({ id: 'p_' + Date.now(), label, weight, rarity });
       state.wheelSlices = buildScatteredSlices(state.penalties);
@@ -1579,8 +2053,17 @@
       saveState(true);
     }
 
+    function resetPenaltyItems() {
+      if (isGuestMode || state.eventEnded) return;
+      if (!confirm('Restaurar as prendas padrão? As prendas atuais serão substituídas; o histórico de giros será mantido.')) return;
+      state.penalties = structuredClone(DEFAULT_PENALTIES);
+      state.wheelSlices = buildScatteredSlices(state.penalties);
+      renderRouletteTab();
+      saveState(true);
+    }
+
     function removePenaltyItem(id) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       if (state.penalties.length <= 1) return;
       state.penalties = state.penalties.filter(p => p.id !== id);
       state.wheelSlices = buildScatteredSlices(state.penalties);
@@ -1589,7 +2072,7 @@
     }
 
     function clearPenaltyHistory() {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       state.history = [];
       state.lastSpinEvent = null;
       renderPenaltyHistory();
@@ -1600,6 +2083,8 @@
 
     function renderRouletteTab() {
       const victimSelect = document.getElementById('victimSelect');
+      const resetButton = document.getElementById('resetDefaultPenaltiesBtn');
+      if (resetButton) resetButton.disabled = state.eventEnded;
       const prevVictim = victimSelect.value;
       victimSelect.innerHTML = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
       if (prevVictim && state.players.some(p => p.id === prevVictim)) {
@@ -1646,7 +2131,6 @@
       updatePendingSpinsBadge();
       drawRoulette();
       renderPenaltyHistory();
-      renderActiveTimers();
     }
 
     function renderPenaltyHistory() {
@@ -1659,6 +2143,7 @@
       container.innerHTML = state.history.map(h => {
         const cfg = RARITY_CONFIG[h.rarity] || RARITY_CONFIG.comum;
         const behavior = classifyPenaltyBehavior(h.label);
+        const isX1Shot = (h.label || '').toLowerCase().includes('x1') && (h.label || '').toLowerCase().includes('shot');
         const isDuo = h.isDuo ?? behavior.isDuo;
         const isTargeted = h.isTargeted ?? behavior.isTargeted;
         const needsPartner = isDuo || isTargeted;
@@ -1688,18 +2173,22 @@
                   </span>
                   <span class="text-zinc-500">${h.time}</span>
                 </div>
+                ${h.grantedShield ? `<p class="text-[10px] text-emerald-300 mt-1">🛡️ ${escapeHtml(h.victim)} ganhou um escudo anti-shot.</p>` : ''}
+                ${h.shieldBlockedPlayers?.length ? `<p class="text-[10px] text-emerald-300 mt-1">🛡️ ${h.shieldBlockedPlayers.map(block => `${escapeHtml(block.playerName)}: ${block.shots} shot(s) bloqueado(s)`).join(' · ')}</p>` : ''}
+                ${h.shieldBlockedPlayers?.length && h.shotsRemaining > 0 ? `<p class="text-[10px] text-amber-300 mt-1">Ainda restam ${h.shotsRemaining} shot(s) desta prenda.</p>` : ''}
+                ${h.shotRecords?.length ? `<p class="text-[10px] text-rose-300 mt-1">Shots registrados: ${h.shotRecords.map(record => `${escapeHtml(state.players.find(player => player.id === record.playerId)?.name || 'Jogador')} +${formatShotCount(record.count)}`).join(' · ')}</p>` : ''}
               </div>
 
               <!-- Status / Botão de Confirmação do Host -->
               <div class="shrink-0 flex flex-col items-end gap-1">
                 ${!isGuestMode ? `
-                  <button onclick="toggleHistoryCompleted('${h.id}')"
+                  <button onclick="toggleHistoryCompleted('${h.id}')" ${state.eventEnded ? 'disabled' : ''}
                           class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${h.completed
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
                             : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'}">
                     ${h.completed ? (h.autoCompleted ? '✓ Auto-feito' : '✓ Feito (Confirmado)') : 'Confirmar Feito'}
                   </button>
-                  <button onclick="toggleHistoryBonusMode('${h.id}')"
+                  <button onclick="toggleHistoryBonusMode('${h.id}')" ${state.eventEnded ? 'disabled' : ''}
                           title="Alternar entre Roletada de Erro e Giro Extra/Bônus"
                           class="text-[10px] text-zinc-500 hover:text-zinc-300 underline">
                     ${h.isBonusSpin ? 'Contar como erro' : 'Marcar como bônus'}
@@ -1715,11 +2204,25 @@
             ${needsPartner && otherPlayers.length ? `
               <div class="pt-1.5 border-t border-zinc-900 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span class="text-zinc-400">${isDuo ? 'Dupla com:' : 'Jogador escolhido:'}</span>
-                <select onchange="setSpinPartner('${h.id}', this.value)"
+                <select onchange="setSpinPartner('${h.id}', this.value)" ${state.eventEnded ? 'disabled' : ''}
                         class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-zinc-200 focus:outline-none focus:border-purple-400">
                   <option value="">${h.partnerName ? escapeHtml(h.partnerName) : 'Escolher jogador...'}</option>
                   ${otherPlayers.map(p => `<option value="${p.id}" ${h.partnerId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
                 </select>
+              </div>
+            ` : ''}
+            ${isX1Shot && !isGuestMode ? `
+              <div class="pt-1.5 border-t border-zinc-900 flex flex-wrap items-center gap-2 text-[11px]">
+                <label class="text-zinc-400" for="x1Loser-${h.id}">Perdedor do x1:</label>
+                <select id="x1Loser-${h.id}" onchange="setX1Loser('${h.id}', this.value)" ${state.eventEnded ? 'disabled' : ''}
+                        class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-zinc-200">
+                  <option value="">Escolher jogador...</option>
+                  ${state.players.map(p => `<option value="${p.id}" ${h.shotLoserId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+                <button onclick="registerX1Loss('${h.id}')" ${!h.shotLoserId || state.eventEnded ? 'disabled' : ''}
+                        class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-500/40 disabled:opacity-40">
+                  ${h.shotRecords?.length ? 'Atualizar shot do perdedor' : 'Registrar shot do perdedor'}
+                </button>
               </div>
             ` : ''}
           </div>
@@ -1727,94 +2230,9 @@
       }).join('');
     }
 
-    function renderActiveTimers() {
-      const container = document.getElementById('activeTimersList');
-      container.replaceChildren();
-
-      if (!state.timers || !state.timers.length) {
-        const empty = document.createElement('p');
-        empty.className = 'text-xs text-zinc-500';
-        empty.textContent = 'Nenhuma prenda cronometrada rodando no momento.';
-        container.appendChild(empty);
-        return;
-      }
-
-      state.timers.forEach(timer => {
-        const mins = String(Math.floor(timer.remainingSec / 60)).padStart(2, '0');
-        const secs = String(timer.remainingSec % 60).padStart(2, '0');
-
-        const card = document.createElement('div');
-        card.className = 'rounded-xl border border-amber-500/30 bg-zinc-950 p-3 flex items-center justify-between gap-3';
-
-        const details = document.createElement('div');
-        details.className = 'min-w-0';
-
-        const victim = document.createElement('p');
-        victim.className = 'text-xs font-bold text-amber-300 truncate';
-        victim.textContent = timer.victim;
-
-        const label = document.createElement('p');
-        label.className = 'text-xs text-zinc-200 truncate';
-        label.textContent = timer.label;
-        details.append(victim, label);
-
-        const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-2 shrink-0';
-
-        const clock = document.createElement('span');
-        clock.className = `font-mono font-bold text-sm ${timer.remainingSec <= 15 ? 'text-rose-400' : 'text-white'}`;
-        clock.textContent = `${mins}:${secs}`;
-
-        const pauseButton = document.createElement('button');
-        pauseButton.type = 'button';
-        pauseButton.className = 'px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-200';
-        pauseButton.textContent = timer.paused ? 'Retomar' : 'Pausar';
-        pauseButton.addEventListener('click', () => toggleTimerPause(timer.id));
-
-        const removeButton = document.createElement('button');
-        removeButton.type = 'button';
-        removeButton.className = 'px-2 py-1 rounded bg-zinc-800 hover:bg-rose-900/60 text-[11px] text-zinc-400 hover:text-rose-300';
-        removeButton.textContent = '✕';
-        removeButton.addEventListener('click', () => removeTimer(timer.id));
-
-        actions.append(clock, pauseButton, removeButton);
-        card.append(details, actions);
-        container.appendChild(card);
-      });
-    }
-
-    function toggleTimerPause(id) {
-      const t = state.timers.find(item => item.id === id);
-      if (!t) return;
-      t.paused = !t.paused;
-      renderActiveTimers();
-      saveState(true);
-    }
-
-    function removeTimer(id) {
-      state.timers = state.timers.filter(item => item.id !== id);
-      renderActiveTimers();
-      saveState(true);
-    }
-
-    setInterval(() => {
-      if (document.hidden || !state.timers || !state.timers.length) return;
-      let changed = false;
-      state.timers.forEach(t => {
-        if (!t.paused && t.remainingSec > 0) {
-          t.remainingSec -= 1;
-          changed = true;
-        }
-      });
-      state.timers = state.timers.filter(t => t.remainingSec > 0);
-      if (changed) {
-        renderActiveTimers();
-        saveState(false);
-      }
-    }, 1000);
-
     // --- INDEPENDENT CATEGORIES & PICKS IMPORT ---
     function openImportPicksModal() {
+      if (isGuestMode) return;
       document.getElementById('picksImportFeedback').textContent = '';
       document.getElementById('importPicksModal').classList.remove('hidden');
     }
@@ -1844,6 +2262,7 @@
     }
 
     function applyPicksCsvImport() {
+      if (isGuestMode || state.locked || state.eventEnded) return;
       const raw = document.getElementById('picksCsvTextarea').value.trim();
       const feedback = document.getElementById('picksImportFeedback');
       if (!raw) {
@@ -1868,7 +2287,7 @@
 
         let player = state.players.find(p => p.name.toLowerCase() === playerName.toLowerCase());
         if (!player) {
-          player = { id: 'player_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: playerName };
+          player = { id: 'player_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: playerName, shields: 0, shotsDrunk: 0, rouletteSpins: 0 };
           state.players.push(player);
         }
         if (!state.picks[player.id]) state.picks[player.id] = {};
@@ -1905,7 +2324,7 @@
     }
 
     function applyCategoriesImport() {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const raw = document.getElementById('categoriesImportTextarea').value.trim();
       if (!raw) return;
 
@@ -1943,7 +2362,7 @@
     }
 
     function restoreDefaultCategoriesPreservingPicks() {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const previousPicks = structuredClone(state.picks);
       const previousWinners = structuredClone(state.winners);
       state.categories = structuredClone(DEFAULT_CATEGORIES);
@@ -1958,7 +2377,7 @@
     }
 
     function addNewCategoryPreservingPicks() {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const title = document.getElementById('newCatTitleInput').value.trim();
       const points = Math.max(1, parseInt(document.getElementById('newCatPointsInput').value, 10) || 1);
       const optsRaw = document.getElementById('newCatOptionsInput').value.trim();
@@ -1983,7 +2402,7 @@
     }
 
     function addOptionToCategoryPreservingPicks(catId) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const input = document.getElementById('addOptInput_' + catId);
       const optName = (input?.value || '').trim();
       if (!optName) return;
@@ -1999,7 +2418,7 @@
     }
 
     function removeOptionFromCategoryPreservingPicks(catId, optionName) {
-      if (isGuestMode) return;
+      if (isGuestMode || state.eventEnded) return;
       const cat = state.categories.find(c => c.id === catId);
       if (!cat || cat.options.length <= 1) return;
       cat.options = cat.options.filter(o => o !== optionName);
@@ -2052,6 +2471,7 @@
 
     // --- FIREBASE SYNC ---
     function openSyncModal() {
+      if (isGuestMode) return;
       document.getElementById('firebaseDbUrlInput').value = firebaseConfig.dbUrl;
       document.getElementById('firebaseRoomInput').value = firebaseConfig.room;
       document.getElementById('syncStatusText').textContent = firebaseConfig.dbUrl
@@ -2078,6 +2498,7 @@
         const payload = {
           updatedAt: Date.now(),
           locked: state.locked,
+          eventEnded: state.eventEnded,
           players: state.players,
           categories: state.categories,
           picks: state.picks,
@@ -2085,7 +2506,6 @@
           penalties: state.penalties,
           wheelSlices: state.wheelSlices,
           history: state.history,
-          timers: state.timers,
           lastSpinEvent: state.lastSpinEvent
         };
         const response = await fetch(roomEndpointUrl(), {
@@ -2113,15 +2533,24 @@
         firebaseConfig.lastSyncKey = key;
 
         const prevEventId = state.lastSpinEvent?.id;
-        state.locked = Boolean(remote.locked);
-        if (Array.isArray(remote.players) && remote.players.length) state.players = remote.players;
+        state.eventEnded = Boolean(remote.eventEnded || state.eventEnded);
+        state.locked = Boolean(remote.locked || state.eventEnded);
+        if (Array.isArray(remote.players) && remote.players.length) state.players = remote.players.map(normalizePlayer);
         if (Array.isArray(remote.categories) && remote.categories.length) state.categories = remote.categories;
         if (remote.picks && typeof remote.picks === 'object') state.picks = remote.picks;
         if (remote.winners && typeof remote.winners === 'object') state.winners = remote.winners;
-        if (Array.isArray(remote.penalties) && remote.penalties.length) state.penalties = remote.penalties;
-        if (Array.isArray(remote.wheelSlices) && remote.wheelSlices.length) state.wheelSlices = remote.wheelSlices;
+        if (Array.isArray(remote.penalties) && remote.penalties.length) {
+          const removedTimedPenalties = remote.penalties.some(item => isTimedPenalty(item.label));
+          state.penalties = sanitizePenalties(remote.penalties);
+          if (removedTimedPenalties) {
+            state.wheelSlices = buildScatteredSlices(state.penalties);
+          } else if (Array.isArray(remote.wheelSlices) && remote.wheelSlices.length) {
+            state.wheelSlices = remote.wheelSlices.filter(slice => !isTimedPenalty(slice.label));
+          }
+        } else if (Array.isArray(remote.wheelSlices) && remote.wheelSlices.length) {
+          state.wheelSlices = remote.wheelSlices.filter(slice => !isTimedPenalty(slice.label));
+        }
         if (Array.isArray(remote.history)) state.history = remote.history;
-        if (Array.isArray(remote.timers)) state.timers = remote.timers;
         state.lastSpinEvent = remote.lastSpinEvent || null;
 
         setSyncStatus(`Conectado à sala "${firebaseConfig.room}".`);
@@ -2134,6 +2563,7 @@
         renderWinnersManager();
         updatePendingSpinsBadge();
         if (state.activeTab === 'roulette') renderRouletteTab();
+        if (state.eventEnded && !podiumDismissed) openFinalPodium();
 
         if (!isGuestMode && state.lastSpinEvent && state.lastSpinEvent.id !== prevEventId) {
           showLiveBanner(state.lastSpinEvent);
@@ -2152,6 +2582,7 @@
     }
 
     async function connectAndPublishRoom() {
+      if (isGuestMode) return;
       const dbUrl = document.getElementById('firebaseDbUrlInput').value.trim().replace(/\/+$/, '');
       const room = document.getElementById('firebaseRoomInput').value.trim() || 'charneca2026';
       if (!dbUrl) return;
@@ -2163,6 +2594,7 @@
     }
 
     function copyGuestInviteLink() {
+      if (isGuestMode) return;
       const dbUrl = document.getElementById('firebaseDbUrlInput').value.trim().replace(/\/+$/, '') || firebaseConfig.dbUrl;
       const room = document.getElementById('firebaseRoomInput').value.trim() || firebaseConfig.room || 'charneca2026';
       const base = `${window.location.origin}${window.location.pathname}`;
@@ -2172,6 +2604,7 @@
     }
 
     function disconnectRoom() {
+      if (isGuestMode) return;
       if (firebaseConfig.pollTimer) clearInterval(firebaseConfig.pollTimer);
       firebaseConfig.dbUrl = '';
       document.getElementById('syncStatusText').textContent = 'Desconectado da sala online.';
@@ -2179,11 +2612,13 @@
 
     // --- BACKUP / JSON ---
     function openJsonModal() {
+      if (isGuestMode) return;
       document.getElementById('jsonStateTextarea').value = JSON.stringify(state, null, 2);
       document.getElementById('jsonModal').classList.remove('hidden');
     }
 
     function copyJsonBackup() {
+      if (isGuestMode) return;
       const ta = document.getElementById('jsonStateTextarea');
       navigator.clipboard?.writeText(ta.value);
     }
@@ -2198,6 +2633,7 @@
         updatePendingSpinsBadge();
         switchTab(state.activeTab || 'picks');
         closeModal('jsonModal');
+        if (state.eventEnded) openFinalPodium();
       } catch {
         alert('JSON inválido.');
       }
@@ -2229,6 +2665,7 @@
     updatePendingSpinsBadge();
     drawRoulette();
     switchTab(isGuestMode ? 'roulette' : state.activeTab);
+    if (state.eventEnded) openFinalPodium();
   </script>
 </body>
 </html>
