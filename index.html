@@ -321,10 +321,10 @@
           <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-lg text-white">Roleta de Prendas da Charneca</h2>
-              <p class="text-xs text-zinc-400">Selecione quem está girando e o tipo de giro antes de rodar.</p>
+              <p id="rouletteSpinHint" class="text-xs text-zinc-400">Selecione quem está girando e o tipo de giro antes de rodar.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <label class="text-xs text-zinc-400">Jogador:</label>
+              <label id="victimSelectLabel" class="text-xs text-zinc-400">Jogador:</label>
               <select id="victimSelect" onchange="updateSpinAvailability()" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></select>
             </div>
           </div>
@@ -572,6 +572,24 @@
     </div>
   </div>
 
+  <div id="guestIdentityOverlay" class="hidden fixed inset-0 z-[100] bg-zinc-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="guestIdentityTitle" class="w-full max-w-md rounded-2xl border border-amber-500/30 bg-zinc-900 p-6 shadow-2xl space-y-5">
+      <div>
+        <p class="text-xs uppercase tracking-[0.25em] text-amber-400 font-bold">Modo convidado</p>
+        <h2 id="guestIdentityTitle" class="font-display text-2xl font-bold text-white mt-2">Quem é você?</h2>
+        <p class="text-sm text-zinc-400 mt-2">Escolha seu nome. Nesta sessão, a roleta ficará vinculada somente a você.</p>
+      </div>
+      <div>
+        <label for="guestPlayerIdentitySelect" class="block text-xs font-semibold text-zinc-300 mb-2">Seu jogador</label>
+        <select id="guestPlayerIdentitySelect" onchange="updateGuestIdentityConfirmButton()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+        <p id="guestIdentityStatus" class="text-xs text-zinc-500 mt-2"></p>
+      </div>
+      <button id="confirmGuestIdentityBtn" onclick="confirmGuestIdentity()" disabled class="w-full px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 font-bold text-sm transition">
+        Confirmar jogador
+      </button>
+    </div>
+  </div>
+
   <div id="finalPodiumOverlay" class="hidden fixed inset-0 z-[80] overflow-y-auto bg-zinc-950/95 backdrop-blur-xl">
     <div class="min-h-full max-w-6xl mx-auto px-4 py-6 sm:py-10 flex flex-col gap-8">
       <header class="flex items-start justify-between gap-4 border-b border-zinc-800 pb-5">
@@ -665,7 +683,6 @@
       { id: 'p11', label: 'girar 2 vezes', weight: 4, rarity: 'rara' },
       { id: 'p12', label: 'passar a vez', weight: 3, rarity: 'especial_boa' },
       { id: 'p13', label: 'escudo anti-shot', weight: 2, rarity: 'especial_boa' },
-      { id: 'p14', label: 'girar para alguém', weight: 3, rarity: 'especial_boa' },
       { id: 'p17', label: 'todos bebem um shot', weight: 3, rarity: 'especial_ruim' },
       { id: 'p18', label: 'shot + roleta de novo', weight: 3, rarity: 'especial_ruim' }
     ];
@@ -674,9 +691,26 @@
       return /\b(?:cron[oô]metro|timer|temporizador)\b|\d+\s*(?:min(?:uto)?s?|seg(?:undo)?s?)\b/i.test(label || '');
     }
 
+    function isSpinForSomeonePenalty(label) {
+      return /\b(?:girar|rodar|rolar)\s+(?:para|pra)\s+algu[eé]m\b/i.test(label || '');
+    }
+
+    function isRemovedPenalty(label) {
+      return isTimedPenalty(label) || isSpinForSomeonePenalty(label);
+    }
+
     function sanitizePenalties(penalties) {
-      const activePenalties = (Array.isArray(penalties) ? penalties : []).filter(item => !isTimedPenalty(item.label));
+      const activePenalties = (Array.isArray(penalties) ? penalties : []).filter(item => !isRemovedPenalty(item.label));
       return activePenalties.length ? activePenalties : structuredClone(DEFAULT_PENALTIES);
+    }
+
+    function sanitizeWheelSlices(slices) {
+      return (Array.isArray(slices) ? slices : []).filter(slice => !isRemovedPenalty(slice.label));
+    }
+
+    function containsRemovedPenalties(penalties, slices) {
+      return (Array.isArray(penalties) && penalties.some(item => isRemovedPenalty(item.label))) ||
+        (Array.isArray(slices) && slices.some(slice => isRemovedPenalty(slice.label)));
     }
 
     function normalizePlayer(player) {
@@ -719,6 +753,7 @@
 
     let state = loadState();
     let isGuestMode = false;
+    let guestPlayerId = null;
     let podiumDismissed = false;
     let firebaseConfig = { dbUrl: '', room: 'charneca2026', pollTimer: null, lastSyncKey: '' };
     let isSpinning = false;
@@ -735,8 +770,7 @@
         const parsed = JSON.parse(raw);
         const init = createInitialState();
         const savedPenalties = Array.isArray(parsed.penalties) ? parsed.penalties : init.penalties;
-        const removedTimedPenalties = savedPenalties.some(item => isTimedPenalty(item.label)) ||
-          (Array.isArray(parsed.wheelSlices) && parsed.wheelSlices.some(slice => isTimedPenalty(slice.label)));
+        const removedPenalties = containsRemovedPenalties(savedPenalties, parsed.wheelSlices);
         const merged = {
           ...init,
           ...parsed,
@@ -750,7 +784,7 @@
           history: Array.isArray(parsed.history) ? parsed.history : []
         };
         delete merged.timers;
-        if (removedTimedPenalties || !Array.isArray(merged.wheelSlices) || !merged.wheelSlices.length) {
+        if (removedPenalties || !Array.isArray(merged.wheelSlices) || !merged.wheelSlices.length) {
           merged.wheelSlices = buildScatteredSlices(merged.penalties);
         }
         return merged;
@@ -985,17 +1019,25 @@
       const message = document.getElementById('spinAvailabilityMessage');
       if (!victimSelect || !spinBtn) return;
 
+      const guestPlayer = isGuestMode ? state.players.find(player => player.id === guestPlayerId) : null;
+      if (isGuestMode) {
+        victimSelect.disabled = true;
+        if (guestPlayer) victimSelect.value = guestPlayer.id;
+      }
+      const identitySelected = !isGuestMode || Boolean(guestPlayer);
       const selectedPlayer = audit.list.find(item => item.player.id === victimSelect.value);
       const pendingSpins = selectedPlayer ? selectedPlayer.pendingSpins : 0;
       const bonusRadio = document.querySelector('input[name="spinModeRadio"][value="bonus"]');
       const isBonusSpin = !isGuestMode && bonusRadio?.checked;
-      const canSpin = !state.eventEnded && !isSpinning && (isBonusSpin || pendingSpins > 0);
+      const canSpin = identitySelected && !state.eventEnded && !isSpinning && (isBonusSpin || pendingSpins > 0);
 
       spinBtn.disabled = !canSpin;
       spinBtn.title = canSpin ? '' : 'Só é possível girar quando o jogador selecionado tiver roletadas pendentes.';
       if (message) {
         message.textContent = isSpinning
           ? 'A roleta está girando...'
+          : !identitySelected
+            ? 'Selecione seu jogador para liberar a roleta.'
           : canSpin
             ? isBonusSpin
               ? 'Giro bônus: não abate roletadas pendentes.'
@@ -1069,7 +1111,7 @@
 
             <div class="flex items-center justify-between text-[10px] text-zinc-400">
               <span>Pagas: <strong class="text-zinc-200">${item.fulfilledPenalties}</strong> · Pendentes: <strong class="${item.unfulfilledPenalties > 0 ? 'text-amber-300' : 'text-zinc-400'}">${item.unfulfilledPenalties}</strong></span>
-              ${hasPending ? `<button onclick="selectVictimForSpin('${item.player.id}')" class="text-amber-400 hover:underline font-semibold">Selecionar</button>` : ''}
+              ${hasPending && !isGuestMode ? `<button onclick="selectVictimForSpin('${item.player.id}')" class="text-amber-400 hover:underline font-semibold">Selecionar</button>` : ''}
             </div>
           </div>
         `;
@@ -1077,6 +1119,7 @@
     }
 
     function selectVictimForSpin(playerId) {
+      if (isGuestMode) return;
       const victimSelect = document.getElementById('victimSelect');
       if (victimSelect) {
         victimSelect.value = playerId;
@@ -1117,6 +1160,68 @@
       if (isGuestMode) {
         document.querySelectorAll('.host-only').forEach(el => el.classList.add('hidden'));
       }
+    }
+
+    function guestIdentityStorageKey() {
+      return `tga-guest-player:${encodeURIComponent(firebaseConfig.dbUrl)}:${encodeURIComponent(firebaseConfig.room)}`;
+    }
+
+    function updateGuestIdentityConfirmButton() {
+      const select = document.getElementById('guestPlayerIdentitySelect');
+      const button = document.getElementById('confirmGuestIdentityBtn');
+      if (select && button) {
+        button.disabled = !state.players.some(player => player.id === select.value);
+      }
+    }
+
+    function renderGuestIdentityOptions() {
+      const select = document.getElementById('guestPlayerIdentitySelect');
+      const status = document.getElementById('guestIdentityStatus');
+      if (!select) return;
+
+      const previousSelection = guestPlayerId || select.value;
+      select.innerHTML = '<option value="">Selecione seu nome...</option>' +
+        state.players.map(player => `<option value="${escapeHtml(player.id)}">${escapeHtml(player.name)}</option>`).join('');
+      if (state.players.some(player => player.id === previousSelection)) {
+        select.value = previousSelection;
+      }
+      if (status) {
+        status.textContent = state.players.length
+          ? 'A roleta ficará vinculada ao jogador escolhido nesta aba.'
+          : 'Aguardando a lista de jogadores da sala...';
+      }
+      updateGuestIdentityConfirmButton();
+    }
+
+    function refreshGuestIdentity() {
+      if (!isGuestMode) return;
+      const storageKey = guestIdentityStorageKey();
+      const savedId = sessionStorage.getItem(storageKey);
+      guestPlayerId = state.players.some(player => player.id === savedId) ? savedId : null;
+      if (savedId && !guestPlayerId) sessionStorage.removeItem(storageKey);
+
+      renderGuestIdentityOptions();
+      document.getElementById('guestIdentityOverlay').classList.toggle('hidden', Boolean(guestPlayerId));
+
+      const victimSelect = document.getElementById('victimSelect');
+      if (victimSelect) {
+        victimSelect.disabled = true;
+        if (guestPlayerId) victimSelect.value = guestPlayerId;
+      }
+      const player = state.players.find(item => item.id === guestPlayerId);
+      const label = document.getElementById('victimSelectLabel');
+      if (label) label.textContent = player ? `Você: ${player.name}` : 'Jogador:';
+      updateSpinAvailability();
+    }
+
+    function confirmGuestIdentity() {
+      if (!isGuestMode) return;
+      const playerId = document.getElementById('guestPlayerIdentitySelect').value;
+      if (!state.players.some(player => player.id === playerId)) return;
+      sessionStorage.setItem(guestIdentityStorageKey(), playerId);
+      guestPlayerId = playerId;
+      renderRouletteTab();
+      refreshGuestIdentity();
     }
 
     // --- COUNTDOWN ---
@@ -1753,6 +1858,10 @@
 
       const victimSelect = document.getElementById('victimSelect');
       const victimId = victimSelect?.value || state.players[0]?.id;
+      if (isGuestMode && (!guestPlayerId || victimId !== guestPlayerId)) {
+        refreshGuestIdentity();
+        return;
+      }
       const audit = computeSpinAudit();
       const selectedPlayerAudit = audit.list.find(item => item.player.id === victimId);
       const spinMode = document.querySelector('input[name="spinModeRadio"]:checked')?.value || 'base';
@@ -2045,6 +2154,10 @@
         alert('Prendas com duração ou cronômetro não podem ser adicionadas.');
         return;
       }
+      if (isSpinForSomeonePenalty(label)) {
+        alert('A prenda "girar para alguém" foi removida da roleta.');
+        return;
+      }
 
       state.penalties.push({ id: 'p_' + Date.now(), label, weight, rarity });
       state.wheelSlices = buildScatteredSlices(state.penalties);
@@ -2086,10 +2199,22 @@
       const resetButton = document.getElementById('resetDefaultPenaltiesBtn');
       if (resetButton) resetButton.disabled = state.eventEnded;
       const prevVictim = victimSelect.value;
-      victimSelect.innerHTML = state.players.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-      if (prevVictim && state.players.some(p => p.id === prevVictim)) {
-        victimSelect.value = prevVictim;
+      const visiblePlayers = isGuestMode ? state.players.filter(player => player.id === guestPlayerId) : state.players;
+      victimSelect.innerHTML = visiblePlayers.length
+        ? visiblePlayers.map(player => `<option value="${escapeHtml(player.id)}">${escapeHtml(player.name)}</option>`).join('')
+        : '<option value="">Selecione seu jogador</option>';
+      const selectedVictimId = isGuestMode ? guestPlayerId : prevVictim;
+      if (selectedVictimId && visiblePlayers.some(player => player.id === selectedVictimId)) {
+        victimSelect.value = selectedVictimId;
       }
+      victimSelect.disabled = isGuestMode;
+      const selectedPlayer = visiblePlayers.find(player => player.id === selectedVictimId);
+      document.getElementById('victimSelectLabel').textContent = isGuestMode
+        ? selectedPlayer ? `Você: ${selectedPlayer.name}` : 'Jogador:'
+        : 'Jogador:';
+      document.getElementById('rouletteSpinHint').textContent = isGuestMode
+        ? 'A roleta fica vinculada ao jogador que você selecionou.'
+        : 'Selecione quem está girando e o tipo de giro antes de rodar.';
 
       const totalWeight = state.penalties.reduce((sum, item) => sum + Math.max(1, Number(item.weight || 1)), 0);
       const legend = document.getElementById('rarityLegend');
@@ -2540,15 +2665,18 @@
         if (remote.picks && typeof remote.picks === 'object') state.picks = remote.picks;
         if (remote.winners && typeof remote.winners === 'object') state.winners = remote.winners;
         if (Array.isArray(remote.penalties) && remote.penalties.length) {
-          const removedTimedPenalties = remote.penalties.some(item => isTimedPenalty(item.label));
+          const removedPenalties = containsRemovedPenalties(remote.penalties, remote.wheelSlices);
           state.penalties = sanitizePenalties(remote.penalties);
-          if (removedTimedPenalties) {
+          if (removedPenalties) {
             state.wheelSlices = buildScatteredSlices(state.penalties);
           } else if (Array.isArray(remote.wheelSlices) && remote.wheelSlices.length) {
-            state.wheelSlices = remote.wheelSlices.filter(slice => !isTimedPenalty(slice.label));
+            state.wheelSlices = sanitizeWheelSlices(remote.wheelSlices);
           }
         } else if (Array.isArray(remote.wheelSlices) && remote.wheelSlices.length) {
-          state.wheelSlices = remote.wheelSlices.filter(slice => !isTimedPenalty(slice.label));
+          const removedPenalties = containsRemovedPenalties([], remote.wheelSlices);
+          state.wheelSlices = removedPenalties
+            ? buildScatteredSlices(state.penalties)
+            : sanitizeWheelSlices(remote.wheelSlices);
         }
         if (Array.isArray(remote.history)) state.history = remote.history;
         state.lastSpinEvent = remote.lastSpinEvent || null;
@@ -2563,6 +2691,7 @@
         renderWinnersManager();
         updatePendingSpinsBadge();
         if (state.activeTab === 'roulette') renderRouletteTab();
+        if (isGuestMode) refreshGuestIdentity();
         if (state.eventEnded && !podiumDismissed) openFinalPodium();
 
         if (!isGuestMode && state.lastSpinEvent && state.lastSpinEvent.id !== prevEventId) {
@@ -2664,6 +2793,7 @@
     renderWinnersManager();
     updatePendingSpinsBadge();
     drawRoulette();
+    if (isGuestMode) refreshGuestIdentity();
     switchTab(isGuestMode ? 'roulette' : state.activeTab);
     if (state.eventEnded) openFinalPodium();
   </script>
