@@ -802,6 +802,7 @@
         penalties: structuredClone(DEFAULT_PENALTIES),
         wheelSlices: [],
         history: [],
+        historyClearedAt: 0,
         lastSpinEvent: null,
         processedGuestActions: []
       };
@@ -2428,6 +2429,7 @@
     function clearPenaltyHistory() {
       if (isGuestMode || state.eventEnded) return;
       state.history = [];
+      state.historyClearedAt = Math.max(Date.now(), (Number(state.historyClearedAt) || 0) + 1);
       state.lastSpinEvent = null;
       renderPenaltyHistory();
       renderSpinAuditPanel();
@@ -3081,6 +3083,7 @@
             penalties: state.penalties,
             wheelSlices: state.wheelSlices,
             history: state.history,
+            historyClearedAt: state.historyClearedAt,
             lastSpinEvent: state.lastSpinEvent,
             processedGuestActions: state.processedGuestActions.slice(-500)
           };
@@ -3330,7 +3333,15 @@
             ? buildScatteredSlices(state.penalties)
             : sanitizeWheelSlices(remote.wheelSlices);
         }
-        if (Array.isArray(remote.history)) state.history = remote.history;
+        if (Array.isArray(remote.history)) {
+          state.history = remote.history;
+        } else if (Number(remote.historyClearedAt) > 0) {
+          state.history = [];
+        }
+        state.historyClearedAt = Math.max(
+          Number(state.historyClearedAt) || 0,
+          Number(remote.historyClearedAt) || 0
+        );
         state.lastSpinEvent = remote.lastSpinEvent || null;
         if (Array.isArray(remote.processedGuestActions)) {
           state.processedGuestActions = remote.processedGuestActions.slice(-500);
