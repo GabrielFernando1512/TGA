@@ -816,7 +816,12 @@
       pollTimer: null,
       lastSyncKey: '',
       processingGuestActions: false,
-      guestActionQueue: Promise.resolve()
+      guestActionQueue: Promise.resolve(),
+      stateWriteQueue: Promise.resolve(),
+      pendingStateWrites: 0,
+      localStateRevision: 0,
+      lastPublishedAt: 0,
+      stateReadInProgress: false
     };
     let isSpinning = false;
     let currentAngle = 0;
@@ -3059,33 +3064,48 @@
 
     async function pushStateToFirebase() {
       if (!firebaseConfig.dbUrl) return false;
+      firebaseConfig.localStateRevision += 1;
+      firebaseConfig.pendingStateWrites += 1;
+
+      const publish = async () => {
+        try {
+          const updatedAt = Math.max(Date.now(), firebaseConfig.lastPublishedAt + 1);
+          const payload = {
+            updatedAt,
+            locked: state.locked,
+            eventEnded: state.eventEnded,
+            players: state.players,
+            categories: state.categories,
+            picks: state.picks,
+            winners: state.winners,
+            penalties: state.penalties,
+            wheelSlices: state.wheelSlices,
+            history: state.history,
+            lastSpinEvent: state.lastSpinEvent,
+            processedGuestActions: state.processedGuestActions.slice(-500)
+          };
+          const response = await fetch(roomEndpointUrl(), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`Firebase recusou o envio (HTTP ${response.status})`);
+          firebaseConfig.lastPublishedAt = updatedAt;
+          setSyncStatus(`Conectado à sala "${firebaseConfig.room}".`);
+          return true;
+        } catch (error) {
+          console.error('Falha ao enviar estado para o Firebase:', error);
+          setSyncStatus(`Erro ao enviar: ${error.message || 'falha de conexão'}`, true);
+          return false;
+        }
+      };
+
+      const queuedPublish = firebaseConfig.stateWriteQueue.then(publish, publish);
+      firebaseConfig.stateWriteQueue = queuedPublish;
       try {
-        const payload = {
-          updatedAt: Date.now(),
-          locked: state.locked,
-          eventEnded: state.eventEnded,
-          players: state.players,
-          categories: state.categories,
-          picks: state.picks,
-          winners: state.winners,
-          penalties: state.penalties,
-          wheelSlices: state.wheelSlices,
-          history: state.history,
-          lastSpinEvent: state.lastSpinEvent,
-          processedGuestActions: state.processedGuestActions.slice(-500)
-        };
-        const response = await fetch(roomEndpointUrl(), {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!response.ok) throw new Error(`Firebase recusou o envio (HTTP ${response.status})`);
-        setSyncStatus(`Conectado à sala "${firebaseConfig.room}".`);
-        return true;
-      } catch (error) {
-        console.error('Falha ao enviar estado para o Firebase:', error);
-        setSyncStatus(`Erro ao enviar: ${error.message || 'falha de conexão'}`, true);
-        return false;
+        return await queuedPublish;
+      } finally {
+        firebaseConfig.pendingStateWrites -= 1;
       }
     }
 
@@ -3264,9 +3284,11 @@
     }
 
     async function pullStateFromFirebase() {
-      if (!firebaseConfig.dbUrl) return;
+      if (!firebaseConfig.dbUrl || firebaseConfig.stateReadInProgress) return;
+      firebaseConfig.stateReadInProgress = true;
       try {
         if (isGuestMode) flushPendingGuestActions();
+        const readRevision = firebaseConfig.localStateRevision;
         const res = await fetch(roomEndpointUrl());
         if (!res.ok) throw new Error(`Firebase recusou a leitura (HTTP ${res.status})`);
         const remote = await res.json();
@@ -3274,6 +3296,10 @@
           if (!isGuestMode) {
             setGuestSyncStatus(`A sala "${firebaseConfig.room}" ainda não foi publicada.`);
           }
+          return;
+        }
+        if (!isGuestMode &&
+            (readRevision !== firebaseConfig.localStateRevision || firebaseConfig.pendingStateWrites > 0)) {
           return;
         }
         const key = String(remote.updatedAt);
@@ -3332,6 +3358,8 @@
       } catch (error) {
         console.error('Falha ao sincronizar estado com o Firebase:', error);
         setSyncStatus(`Erro ao sincronizar: ${error.message || 'falha de conexão'}`, true);
+      } finally {
+        firebaseConfig.stateReadInProgress = false;
       }
     }
 
