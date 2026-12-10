@@ -237,7 +237,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <label class="text-xs text-zinc-400">Jogador:</label>
-              <select id="victimSelect" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+              <select id="victimSelect" onchange="updateSpinAvailability()" class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"></select>
             </div>
           </div>
 
@@ -266,6 +266,7 @@
             <button id="spinBtn" onclick="spinRoulette()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-display font-bold text-sm tracking-wide shadow-lg transition">
               GIRAR ROLETA
             </button>
+            <p id="spinAvailabilityMessage" class="w-full text-center text-xs text-zinc-400"></p>
             <button onclick="shuffleRouletteBoard()" class="host-only px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs transition">
               Embaralhar Fatias
             </button>
@@ -730,12 +731,33 @@
     function updatePendingSpinsBadge() {
       const audit = computeSpinAudit();
       const badge = document.getElementById('pendingSpinsTabBadge');
-      if (!badge) return;
-      if (audit.totalPending > 0) {
+      if (badge && audit.totalPending > 0) {
         badge.textContent = audit.totalPending;
         badge.classList.remove('hidden');
-      } else {
+      } else if (badge) {
         badge.classList.add('hidden');
+      }
+      updateSpinAvailability(audit);
+    }
+
+    function updateSpinAvailability(audit = computeSpinAudit()) {
+      const victimSelect = document.getElementById('victimSelect');
+      const spinBtn = document.getElementById('spinBtn');
+      const message = document.getElementById('spinAvailabilityMessage');
+      if (!victimSelect || !spinBtn) return;
+
+      const selectedPlayer = audit.list.find(item => item.player.id === victimSelect.value);
+      const pendingSpins = selectedPlayer ? selectedPlayer.pendingSpins : 0;
+      const canSpin = pendingSpins > 0 && !isSpinning;
+
+      spinBtn.disabled = !canSpin;
+      spinBtn.title = canSpin ? '' : 'Só é possível girar quando o jogador selecionado tiver roletadas pendentes.';
+      if (message) {
+        message.textContent = isSpinning
+          ? 'A roleta está girando...'
+          : canSpin
+            ? `${pendingSpins} roletada(s) pendente(s).`
+            : 'Este jogador não tem roletadas pendentes.';
       }
     }
 
@@ -815,6 +837,7 @@
       }
       const baseRadio = document.querySelector('input[name="spinModeRadio"][value="base"]');
       if (baseRadio) baseRadio.checked = true;
+      updateSpinAvailability();
     }
 
     // --- ROLE & URL PARAMS ---
@@ -1322,6 +1345,12 @@
 
       const victimSelect = document.getElementById('victimSelect');
       const victimId = victimSelect?.value || state.players[0]?.id;
+      const audit = computeSpinAudit();
+      const selectedPlayerAudit = audit.list.find(item => item.player.id === victimId);
+      if (!selectedPlayerAudit || selectedPlayerAudit.pendingSpins <= 0) {
+        updateSpinAvailability(audit);
+        return;
+      }
       const victimPlayer = state.players.find(p => p.id === victimId) || state.players[0];
       const victimName = victimPlayer ? victimPlayer.name : 'Jogador';
 
@@ -1351,7 +1380,6 @@
         } else {
           currentAngle = targetAngle % (Math.PI * 2);
           isSpinning = false;
-          if (spinBtn) spinBtn.disabled = false;
 
           const pointerAngle = (Math.PI * 1.5 - currentAngle + Math.PI * 4) % (Math.PI * 2);
           const arc = (Math.PI * 2) / slices.length;
@@ -1378,7 +1406,7 @@
         label: wonSlice.label,
         rarity: wonSlice.rarity,
         time: nowStr,
-        isBonusSpin: Boolean(isBonusSpin),
+        isBonusSpin: Boolean(isBonusSpin || behavior.grantsExtraSpin),
         isDuo: behavior.isDuo,
         isTargeted: behavior.isTargeted,
         grantsExtraSpin: behavior.grantsExtraSpin,
